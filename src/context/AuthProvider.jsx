@@ -192,14 +192,28 @@ export default function AuthProvider({ children }) {
     return (user.permissions ?? ROLE_PERMISSIONS[user.role] ?? []).includes(permission);
   };
 
-  // Vuelve a leer el perfil (p. ej. tras comprar un plan) para actualizar permisos.
-  const refreshProfile = async () => {
-    const profile = await authService.me().catch(() => null);
-    if (!profile || !user) return;
-    const next = { ...user, ...profileFields(profile) };
-    setUser(next);
-    writeSession(next, window.localStorage.getItem(TOKEN_KEY));
-  };
+  // Vuelve a leer el perfil (p. ej. tras comprar un plan) para actualizar plan y permisos.
+  const applyProfile = useCallback((profile) => {
+    if (!profile) return;
+    setUser((prev) => {
+      if (!prev || prev.role === ROLES.GUEST) return prev;
+      const next = { ...prev, ...profileFields(profile) };
+      writeSession(next, window.localStorage.getItem(TOKEN_KEY));
+      return next;
+    });
+  }, []);
+  const refreshProfile = useCallback(
+    () => authService.me().then(applyProfile).catch(() => {}),
+    [applyProfile]
+  );
+
+  // Al abrir la app con una sesión guardada, el plan pudo cambiar desde el último ingreso
+  // (pago confirmado por Flow más tarde, plan vencido): se sincronizan los permisos con el servidor.
+  const isMember = Boolean(userId) && user?.role !== ROLES.GUEST;
+  useEffect(() => {
+    if (!isMember) return;
+    authService.me().then(applyProfile).catch(() => {});
+  }, [userId, isMember, applyProfile]);
 
   const call = async (action) => {
     try {

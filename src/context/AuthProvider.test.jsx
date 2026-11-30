@@ -55,7 +55,9 @@ describe('AuthProvider', () => {
     vi.stubGlobal('fetch', fetchMock);
     saveSession('espectador', fakeToken());
     renderProvider();
-    expect(fetchMock).not.toHaveBeenCalled();
+    // Sí puede releer su propio perfil (/auth/me, para actualizar el plan), pero nunca la lista de usuarios.
+    const pidioUsuarios = fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/users'));
+    expect(pidioUsuarios).toBe(false);
   });
 
   it('si el servidor rechaza el token, cierra la sesión y avisa', async () => {

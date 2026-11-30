@@ -6,6 +6,8 @@ import { NAV_ITEMS } from '../data/navItems';
 import { ROLE_LABELS } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
 
+const PLAN_LABELS = { BASICO: 'Básico', PRO: 'Pro', ULTRA: 'Ultra' };
+
 function SidebarContent({ onNavigate, onOpenProfile }) {
   const { user, isGuest, can, logout } = useAuth();
   const location = useLocation();
@@ -87,6 +89,8 @@ function SidebarContent({ onNavigate, onOpenProfile }) {
                 <span className="d-block text-white text-truncate small fw-bold">{user.name}</span>
                 <span className="d-block text-warning" style={{ fontSize: '0.75rem' }}>
                   {ROLE_LABELS[user.role]}
+                  {/* El plan suma funciones sin cambiar el rol: se muestra junto a él para que se note. */}
+                  {user.plan && PLAN_LABELS[user.plan] && <span className="text-white-50"> · Plan {PLAN_LABELS[user.plan]}</span>}
                 </span>
               </span>
             </span>

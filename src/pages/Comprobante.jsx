@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Printer, Receipt } from 'lucide-react';
 import { deportivosService } from '../services/deportivos.service';
+import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { formatDateTime } from '../utils/dates';
 import { PAYMENT_BADGE, formatCLP } from '../utils/payments';
@@ -33,6 +34,7 @@ export default function Comprobante() {
   const reference = id ?? params.get('orden');
   const isReturn = !id;
   const { reload } = useData();
+  const { refreshProfile } = useAuth();
   const [payment, setPayment] = useState(null);
   const [error, setError] = useState('');
 
@@ -41,6 +43,12 @@ export default function Comprobante() {
     deportivosService.getPago(reference).then(setPayment).catch((err) => setError(err.message));
     if (isReturn) reload(); // el estado del equipo pudo cambiar a "Inscrito"
   }, [reference, isReturn, reload]);
+
+  // Un plan recién pagado suma permisos: se recargan para que el menú y las funciones aparezcan al instante.
+  const paidPlan = isReturn && payment?.estado === 'PAGADO' && payment?.tipo === 'SUSCRIPCION';
+  useEffect(() => {
+    if (paidPlan) refreshProfile();
+  }, [paidPlan, refreshProfile]);
 
   const shownError = reference ? error : 'No se recibió la referencia del pago.';
   if (shownError) {
