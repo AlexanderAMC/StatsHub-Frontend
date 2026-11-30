@@ -7,11 +7,24 @@ import { formatDateTime } from '../utils/dates';
 import { PAYMENT_BADGE, formatCLP } from '../utils/payments';
 
 const RESULT_TEXT = {
-  PAGADO: { cls: 'alert-success', text: '¡Pago recibido! La inscripción del equipo quedó confirmada.' },
+  PAGADO: { cls: 'alert-success', text: '¡Pago recibido!' },
   PENDIENTE: { cls: 'alert-warning', text: 'Flow todavía está procesando el pago. El estado se actualizará automáticamente.' },
-  RECHAZADO: { cls: 'alert-danger', text: 'El pago fue rechazado. Puedes generar un nuevo cobro desde la ficha del equipo.' },
+  RECHAZADO: { cls: 'alert-danger', text: 'El pago fue rechazado. Puedes intentarlo nuevamente.' },
   ANULADO: { cls: 'alert-secondary', text: 'El pago fue anulado.' },
 };
+
+// Qué se confirma al pagar, según el tipo de transacción (inscripción, planilla o plan).
+const PAID_DETAIL = {
+  INSCRIPCION: 'La inscripción del equipo quedó confirmada.',
+  PLANILLA: 'La planilla quedó pagada.',
+  SUSCRIPCION: 'Tu plan ya está activo.',
+};
+
+function conceptOf(p) {
+  if (p.tipo === 'INSCRIPCION' && p.equipo) return `Inscripción de ${p.equipo} en ${p.torneo}`;
+  const extra = [p.equipo, p.torneo].filter(Boolean).join(' · ');
+  return [p.concepto || p.tipo, extra].filter(Boolean).join(' — ');
+}
 
 // RF-41: comprobante digital de la transacción. También es la página de retorno desde Flow (/pagos/resultado?orden=…).
 export default function Comprobante() {
@@ -44,7 +57,11 @@ export default function Comprobante() {
 
   return (
     <div className="d-flex flex-column gap-3" style={{ maxWidth: '640px' }}>
-      {isReturn && result && <div className={`alert ${result.cls} mb-0 no-print`} role="status">{result.text}</div>}
+      {isReturn && result && (
+        <div className={`alert ${result.cls} mb-0 no-print`} role="status">
+          {result.text}{payment.estado === 'PAGADO' && PAID_DETAIL[payment.tipo] ? ` ${PAID_DETAIL[payment.tipo]}` : ''}
+        </div>
+      )}
       <div className="card border-0 shadow-sm rounded-3 p-4 bg-white">
         <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
           <div>
@@ -56,7 +73,7 @@ export default function Comprobante() {
         <dl className="row mb-0 small">
           <dt className="col-5 text-muted fw-normal">Orden de comercio</dt><dd className="col-7 fw-semibold">{payment.orden_comercio}</dd>
           <dt className="col-5 text-muted fw-normal">N.º de orden Flow</dt><dd className="col-7">{payment.flow_orden || '—'}</dd>
-          <dt className="col-5 text-muted fw-normal">Concepto</dt><dd className="col-7">Inscripción de {payment.equipo} en {payment.torneo}</dd>
+          <dt className="col-5 text-muted fw-normal">Concepto</dt><dd className="col-7">{conceptOf(payment)}</dd>
           <dt className="col-5 text-muted fw-normal">Monto</dt><dd className="col-7 fw-bold">{formatCLP(payment.monto)} CLP</dd>
           <dt className="col-5 text-muted fw-normal">Medio de pago</dt><dd className="col-7">{payment.medio_pago || '—'}</dd>
           <dt className="col-5 text-muted fw-normal">Generado</dt><dd className="col-7">{formatDateTime(payment.fecha)}</dd>

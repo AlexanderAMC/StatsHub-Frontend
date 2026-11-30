@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Receipt } from 'lucide-react';
 import { deportivosService as api } from '../services/deportivos.service';
 import { useAuth } from '../hooks/useAuth';
@@ -18,6 +18,9 @@ export default function Cobros() {
   const [cobros, setCobros] = useState([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const alertRef = useRef(null);
+  // El aviso está arriba de la tarjeta: se lleva a la vista para que el resultado no pase inadvertido.
+  useEffect(() => { if (error || message) alertRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [error, message]);
   const [planilla, setPlanilla] = useState({ partido: '', monto: 5000 });
   const [manual, setManual] = useState({ torneo: '', equipo: '', tipo: 'PLANILLA', concepto: '', monto: 5000 });
 
@@ -37,7 +40,7 @@ export default function Cobros() {
     }
   };
 
-  const torneoTeams = teams.filter((t) => String(t.tournamentId) === manual.torneo);
+  const torneoTeams = teams.filter((t) => t.tournamentIds.map(String).includes(manual.torneo));
 
   return (
     <div className="d-flex flex-column gap-4">
@@ -46,6 +49,7 @@ export default function Cobros() {
         <p className="text-muted small mb-3">
           {canCollect ? 'Genera las planillas por partido o cobros de inscripción para los equipos de tus torneos.' : 'Cobros pendientes de tu equipo. Se pagan con Flow.'}
         </p>
+        <div ref={alertRef} />
         {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
         {message && <div className="alert alert-success py-2 small" role="status">{message}</div>}
 
@@ -62,7 +66,7 @@ export default function Cobros() {
                   <span className="input-group-text">$</span>
                   <input type="number" min="350" step="100" className="form-control" aria-label="Monto por equipo" value={planilla.monto} onChange={(e) => setPlanilla({ ...planilla, monto: e.target.value })} />
                 </div>
-                <button type="submit" className="btn btn-sm text-white" style={{ backgroundColor: BRAND }}>Generar planillas</button>
+                <button type="submit" className="btn btn-sm btn-brand">Generar planillas</button>
               </form>
             </div>
             <div className="col-12 col-lg-6">
@@ -92,7 +96,7 @@ export default function Cobros() {
                   </div>
                 </div>
                 <input className="form-control form-control-sm mb-2" placeholder="Concepto (ej. Planilla fecha 3)" aria-label="Concepto" value={manual.concepto} onChange={(e) => setManual({ ...manual, concepto: e.target.value })} required />
-                <button type="submit" className="btn btn-sm text-white" style={{ backgroundColor: BRAND }}>Crear cobro</button>
+                <button type="submit" className="btn btn-sm btn-brand">Crear cobro</button>
               </form>
             </div>
           </div>
