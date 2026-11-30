@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BarChart2, Check, Circle, Eye, EyeOff, FileText, Lock, Mail, Radio, User,
+  ArrowLeft, ArrowRight, BarChart2, Check, Circle, Eye, EyeOff, FileText, Lock, Mail, Radio, User, UserRound,
 } from 'lucide-react';
 import logoStatsHub from '../assets/logo.jpg';
 import { LOGIN_PREVIEW } from '../data/mockData';
@@ -28,6 +28,9 @@ const passwordChecks = (password) => [
   { ok: /[a-z]/.test(password) && /[A-Z]/.test(password), label: 'Mayúsculas y minúsculas' },
   { ok: /\d/.test(password), label: 'Al menos un número' },
 ];
+
+// Iniciales para los escudos del marcador de ejemplo.
+const initialsOf = (name) => name.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 function PitchLines() {
   const line = (delay) => ({ '--d': `${delay}s` });
@@ -376,46 +379,59 @@ export default function Login() {
   const delay = (s) => ({ '--d': `${s}s` });
 
   return (
-    <div className="min-vh-100 d-flex flex-column flex-lg-row">
+    <div className="login-page min-vh-100 d-flex flex-column flex-lg-row">
       {/* Panel de marca */}
-      <section
-        className="position-relative overflow-hidden text-white d-flex flex-column justify-content-between gap-4 p-4 p-lg-5"
-        style={{ background: 'var(--sh-grad-sidebar)', flex: '1 1 55%' }}
-      >
+      <section className="login-hero position-relative overflow-hidden text-white d-flex flex-column justify-content-between gap-4 p-4 p-lg-5">
+        <span className="login-orb login-orb-1" aria-hidden="true" />
+        <span className="login-orb login-orb-2" aria-hidden="true" />
+        <span className="login-orb login-orb-3" aria-hidden="true" />
         <PitchLines />
 
-        <div className="position-relative anim-fade-up" style={delay(0.05)}>
-          <div className="bg-white rounded-3 shadow-sm p-2 d-inline-flex">
-            <img src={logoStatsHub} alt="StatsHub Deportivo" style={{ maxHeight: '72px', objectFit: 'contain' }} />
-          </div>
+        <div className="position-relative d-flex align-items-center gap-3 anim-fade-up" style={delay(0.05)}>
+          <span className="sh-logo-tile login-logo">
+            <img src={logoStatsHub} alt="" />
+          </span>
+          <span className="lh-1">
+            <span className="d-block font-display text-white" style={{ fontSize: '1.6rem' }}>StatsHub</span>
+            <span className="d-block font-display sh-gradient-text" style={{ letterSpacing: '0.16em' }}>Deportivo</span>
+          </span>
         </div>
 
-        <div className="position-relative py-lg-4">
-          <p className="small fw-semibold text-uppercase mb-3 anim-fade-up" style={{ color: AMBER, letterSpacing: '0.18em', ...delay(0.15) }}>
-            Gestión y analítica deportiva
-          </p>
-          <h1 className="font-display fw-bold mb-3 anim-fade-up" style={{ fontSize: 'clamp(3rem, 6vw, 5.5rem)', lineHeight: 0.95, ...delay(0.25) }}>
+        <div className="position-relative py-lg-3">
+          <span className="login-chip anim-fade-up" style={delay(0.15)}>
+            <span className="live-dot" aria-hidden="true" /> Gestión y analítica deportiva
+          </span>
+          <h1 className="font-display fw-bold mt-3 mb-3 anim-fade-up login-title" style={delay(0.25)}>
             Cada jugada,
             <br />
-            <span style={{ color: AMBER }}>al instante.</span>
+            <span className="sh-gradient-text">al instante.</span>
           </h1>
-          <p className="text-white-50 fs-5 mb-0 anim-fade-up" style={{ maxWidth: '480px', ...delay(0.4) }}>
+          <p className="login-lead mb-0 anim-fade-up" style={delay(0.4)}>
             Administra torneos, registra actas en vivo y sigue las posiciones desde cualquier dispositivo.
           </p>
 
-          <div className="login-scoreboard rounded-4 p-3 p-md-4 mt-4 d-none d-sm-block anim-fade-up" style={{ maxWidth: '520px', ...delay(0.55) }}>
+          <div className="login-scoreboard login-score-card rounded-4 p-3 p-md-4 mt-4 d-none d-sm-block anim-fade-up" style={delay(0.55)}>
             <div className="d-flex align-items-center justify-content-between mb-3">
               <span className="badge bg-danger rounded-pill px-3 py-2 d-inline-flex align-items-center">
                 <span className="live-dot" aria-hidden="true" /> EN VIVO
               </span>
               <span className="small text-white-50" aria-live="off">Minuto {minute}&apos;</span>
             </div>
-            <div className="d-flex align-items-center justify-content-between gap-3">
-              <span className="fw-semibold text-start" style={{ width: '36%' }}>{LOGIN_PREVIEW.home}</span>
-              <span key={minute} className="font-display fw-bold text-nowrap score-tick" style={{ fontSize: '2.75rem', lineHeight: 1, color: AMBER }}>
+            <div className="sh-matchup">
+              <span className="d-flex align-items-center justify-content-end gap-2 fw-semibold">
+                <span className="text-end">{LOGIN_PREVIEW.home}</span>
+                <span className="login-crest">{initialsOf(LOGIN_PREVIEW.home)}</span>
+              </span>
+              <span key={minute} className="font-display fw-bold text-nowrap score-tick login-score">
                 {LOGIN_PREVIEW.scoreHome} - {LOGIN_PREVIEW.scoreAway}
               </span>
-              <span className="fw-semibold text-end" style={{ width: '36%' }}>{LOGIN_PREVIEW.away}</span>
+              <span className="d-flex align-items-center gap-2 fw-semibold">
+                <span className="login-crest login-crest-away">{initialsOf(LOGIN_PREVIEW.away)}</span>
+                <span>{LOGIN_PREVIEW.away}</span>
+              </span>
+            </div>
+            <div className="login-minute-track mt-3" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, (minute / 90) * 100)}%` }} />
             </div>
           </div>
         </div>
@@ -423,17 +439,19 @@ export default function Login() {
         <ul className="position-relative list-unstyled row g-3 mb-0 d-none d-lg-flex">
           {FEATURES.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="col-4 anim-fade-up" style={delay(0.7 + i * 0.12)}>
-              <Icon size={20} style={{ color: AMBER }} aria-hidden="true" />
-              <p className="fw-semibold small mb-1 mt-2">{title}</p>
-              <p className="text-white-50 small mb-0">{text}</p>
+              <div className="login-feature h-100 p-3 rounded-4">
+                <span className="login-feature-icon"><Icon size={18} aria-hidden="true" /></span>
+                <p className="fw-semibold small mb-1 mt-2">{title}</p>
+                <p className="text-white-50 small mb-0">{text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
       {/* Acceso */}
-      <section className="d-flex flex-column justify-content-center bg-white p-4 p-lg-5" style={{ flex: '1 1 45%' }}>
-        <div className="w-100 mx-auto anim-fade-up" style={{ maxWidth: '440px', ...delay(0.2) }}>
+      <section className="login-side d-flex flex-column justify-content-center p-3 p-sm-4 p-lg-5">
+        <div className="login-card w-100 mx-auto anim-fade-up" style={delay(0.2)}>
           {mode === 'recover' ? (
             <button type="button" className="btn btn-link p-0 mb-4 text-decoration-none d-inline-flex align-items-center gap-2" onClick={() => setMode('login')}>
               <ArrowLeft size={16} aria-hidden="true" /> Volver a iniciar sesión
@@ -453,8 +471,8 @@ export default function Login() {
           )}
 
           <div key={mode} id="auth-panel" role={mode === 'recover' ? undefined : 'tabpanel'} aria-labelledby={mode === 'recover' ? undefined : `tab-${mode}`} className="auth-panel">
-            <p className="small fw-semibold text-uppercase text-muted mb-2" style={{ letterSpacing: '0.12em' }}>{copy.eyebrow}</p>
-            <h2 className="h2 fw-bold mb-2" style={{ color: BRAND }}>{copy.title}</h2>
+            <p className="login-eyebrow mb-2">{copy.eyebrow}</p>
+            <h2 className="h2 fw-bold mb-2" style={{ color: 'var(--sh-ink)' }}>{copy.title}</h2>
             <p className="text-muted mb-4">{copy.text}</p>
 
             {mode === 'login' && <LoginForm onRecover={() => setMode('recover')} />}
@@ -468,8 +486,8 @@ export default function Login() {
             <hr className="flex-grow-1 m-0" />
           </div>
 
-          <button type="button" className="btn btn-lg btn-lift btn-outline-dark w-100" onClick={handleGuest}>
-            Entrar como invitado
+          <button type="button" className="btn btn-lg btn-lift login-guest-btn w-100 d-flex align-items-center justify-content-center gap-2" onClick={handleGuest}>
+            <UserRound size={18} aria-hidden="true" /> Entrar como invitado
           </button>
           <p className="text-muted small text-center mt-2 mb-0">Como invitado puedes ver marcadores, calendario, posiciones y estadísticas.</p>
         </div>
