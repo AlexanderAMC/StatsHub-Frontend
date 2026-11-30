@@ -26,6 +26,7 @@ export const STATUS_BADGE = {
 
 export const MAX_SUBSTITUTIONS = 5;
 
+// Posiciones por deporte: ver data/sports.js. Se mantiene la lista de fútbol por compatibilidad.
 export const POSITIONS = ['Portero', 'Defensa', 'Mediocampista', 'Delantero'];
 
 export const EVENT_TYPES = {
@@ -34,4 +35,9 @@ export const EVENT_TYPES = {
   roja: { label: 'Tarjeta roja', badge: 'bg-danger' },
   sustitucion: { label: 'Sustitución', badge: 'bg-primary' },
   lesion: { label: 'Lesión', badge: 'bg-secondary' },
+  // Básquetbol
+  canasta: { label: 'Canasta', badge: 'bg-success' },
+  falta: { label: 'Falta personal', badge: 'bg-warning text-dark' },
+  tecnica: { label: 'Falta técnica', badge: 'bg-danger' },
+  tiempo_muerto: { label: 'Tiempo muerto', badge: 'bg-info text-dark' },
 };

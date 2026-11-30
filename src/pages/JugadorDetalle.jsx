@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import { EVENT_TYPES } from '../data/constants';
+import { sportOf, teamSport } from '../data/sports';
+import { eventMoment } from '../utils/clock';
 import { useData } from '../hooks/useData';
 import { formatDateShort } from '../utils/dates';
 import { describePlayerEvent, playerInvolved } from '../utils/events';
@@ -9,7 +11,7 @@ import { computePlayerStats } from '../utils/stats';
 
 export default function JugadorDetalle() {
   const { playerId } = useParams();
-  const { players, matches, events, transfers, teamName } = useData();
+  const { players, teams, tournaments, matches, events, transfers, teamName } = useData();
 
   const id = Number(playerId);
   const player = players.find((p) => p.id === id);
@@ -25,11 +27,15 @@ export default function JugadorDetalle() {
   }
 
   const stats = computePlayerStats(players, matches, events).get(id);
+  const sport = teamSport(teams.find((t) => t.id === player.teamId), tournaments);
+  const cards = sport.countdown
+    ? [['Partidos', stats.pj], ['Puntos', stats.puntos], ['Triples', stats.triples], ['Asistencias', stats.asistencias], ['Faltas', stats.faltas]]
+    : [['Partidos', stats.pj], ['Goles', stats.goles], ['Asistencias', stats.asistencias], ['Amarillas', stats.amarillas], ['Rojas', stats.rojas]];
   const history = events
     .filter((e) => playerInvolved(e, id))
     .map((e) => ({ event: e, match: matches.find((m) => m.id === e.matchId) }))
     .filter((row) => row.match)
-    .sort((a, b) => `${b.match.date}${b.event.minute}`.localeCompare(`${a.match.date}${a.event.minute}`));
+    .sort((a, b) => b.match.date.localeCompare(a.match.date) || b.event.id - a.event.id);
   const playerTransfers = transfers.filter((t) => t.playerId === id);
 
   return (
@@ -40,7 +46,7 @@ export default function JugadorDetalle() {
         </Link>
         <div className="d-flex align-items-center gap-3 mb-3">
           <span className="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold fs-3 flex-shrink-0" style={{ width: '64px', height: '64px' }}>
-            {player.number}
+            {player.number ?? '–'}
           </span>
           <div>
             <h2 className="h3 fw-bold mb-0" style={{ color: '#1E0A3C' }}>{player.name}</h2>
@@ -48,13 +54,7 @@ export default function JugadorDetalle() {
           </div>
         </div>
         <div className="row g-3">
-          {[
-            ['Partidos', stats.pj],
-            ['Goles', stats.goles],
-            ['Asistencias', stats.asistencias],
-            ['Amarillas', stats.amarillas],
-            ['Rojas', stats.rojas],
-          ].map(([label, value]) => (
+          {cards.map(([label, value]) => (
             <div key={label} className="col-6 col-md">
               <div className="p-3 bg-light rounded-3 border h-100">
                 <span className="small text-muted d-block">{label}</span>
@@ -82,8 +82,8 @@ export default function JugadorDetalle() {
                       <tr key={event.id}>
                         <td className="text-nowrap small">{formatDateShort(match.date)}</td>
                         <td className="small">{teamName(match.homeId)} vs {teamName(match.awayId)}</td>
-                        <td><span className={`badge ${EVENT_TYPES[event.type].badge}`}>{describePlayerEvent(event, id)}</span></td>
-                        <td className="text-end small">{event.minute}&apos;</td>
+                        <td><span className={`badge ${EVENT_TYPES[event.type]?.badge ?? 'bg-secondary'}`}>{describePlayerEvent(event, id)}</span></td>
+                        <td className="text-end small">{eventMoment(event, sportOf(match.sport))}</td>
                       </tr>
                     ))}
                   </tbody>

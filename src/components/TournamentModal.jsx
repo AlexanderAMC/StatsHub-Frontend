@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import FormModal, { Field } from './FormModal';
 import { TOURNAMENT_STATUSES } from '../data/constants';
+import { DEFAULT_SPORT, SPORT_OPTIONS } from '../data/sports';
 
 const MAX_TEAMS = 64;
 
@@ -25,6 +26,8 @@ export default function TournamentModal({ tournament, existingNames, categories,
   const isEditing = Boolean(tournament);
   const [values, setValues] = useState({
     name: tournament?.name ?? '',
+    // Básquetbol por defecto en los torneos nuevos.
+    sport: tournament?.sport ?? DEFAULT_SPORT,
     category: tournament?.category ?? categories[0] ?? '',
     teams: tournament?.teams ?? 10,
     status: tournament?.status ?? 'Planificado',
@@ -43,6 +46,7 @@ export default function TournamentModal({ tournament, existingNames, categories,
     if (Object.keys(found).length > 0) return;
     onSave({
       name: values.name.trim(),
+      sport: values.sport,
       category: values.category,
       teams: Number(values.teams),
       status: values.status,
@@ -61,6 +65,23 @@ export default function TournamentModal({ tournament, existingNames, categories,
     >
       <Field id="torneo-nombre" label="Nombre del torneo" error={errors.name}>
         <Form.Control type="text" placeholder="Ej: Copa Verano 2026" value={values.name} onChange={setField('name')} isInvalid={Boolean(errors.name)} autoFocus />
+      </Field>
+
+      <Field id="torneo-deporte" label="Deporte" hint={isEditing ? 'Solo se puede cambiar mientras el torneo no tenga partidos.' : 'El acta, la tabla y las estadísticas se adaptan al deporte.'}>
+        <div className="d-flex gap-2" role="radiogroup" aria-label="Deporte">
+          {SPORT_OPTIONS.map((s) => (
+            <button
+              key={s.code}
+              type="button"
+              role="radio"
+              aria-checked={values.sport === s.code}
+              className={`btn flex-fill fw-semibold ${values.sport === s.code ? 'btn-brand' : 'btn-outline-dark'}`}
+              onClick={() => setValues((prev) => ({ ...prev, sport: s.code }))}
+            >
+              {s.code === 'BASQUETBOL' ? '🏀' : '⚽'} {s.label}
+            </button>
+          ))}
+        </div>
       </Field>
 
       <div className="row g-3">

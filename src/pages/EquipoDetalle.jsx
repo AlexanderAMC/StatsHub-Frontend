@@ -9,6 +9,7 @@ import RestrictedActionModal from '../components/RestrictedActionModal';
 import TeamModal from '../components/TeamModal';
 import TransferModal from '../components/TransferModal';
 import { MATCH_STATUS } from '../data/constants';
+import { sportOf, teamSport } from '../data/sports';
 import { PERMISSIONS } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
@@ -48,11 +49,15 @@ export default function EquipoDetalle() {
   const canEditPlayers = canManagePlayers(id);
   const canEditTeam = can(PERMISSIONS.MANAGE_TEAMS);
   const tournament = tournaments.find((t) => t.id === team.tournamentId);
-  const roster = players.filter((p) => p.teamId === id).sort((a, b) => a.number - b.number);
+  // Estadísticas según el deporte del torneo actual; las posiciones del plantel según los torneos del equipo.
+  const sport = tournament ? sportOf(tournament.sport) : teamSport(team, tournaments);
+  const rosterSport = teamSport(team, tournaments);
+  const basket = sport.countdown;
+  const roster = players.filter((p) => p.teamId === id).sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
   const stats = computePlayerStats(players, matches, events);
 
   const finished = matches.filter((m) => m.tournamentId === team.tournamentId && m.status === MATCH_STATUS.FINISHED);
-  const standings = computeStandings(teams.filter((t) => t.tournamentId === team.tournamentId), finished);
+  const standings = computeStandings(teams.filter((t) => t.tournamentIds.includes(team.tournamentId)), finished, sport);
   const position = standings.findIndex((r) => r.teamId === id);
   const row = standings[position];
   const form = teamForm(id, finished);
@@ -98,10 +103,14 @@ export default function EquipoDetalle() {
   const exportCsv = () =>
     downloadCsv(
       `plantel-${team.name.toLowerCase().replace(/\s+/g, '-')}.csv`,
-      ['Número', 'Jugador', 'Posición', 'Partidos', 'Goles', 'Asistencias', 'Amarillas', 'Rojas'],
+      basket
+        ? ['Número', 'Jugador', 'Posición', 'Partidos', 'Puntos', 'Triples', 'Asistencias', 'Faltas']
+        : ['Número', 'Jugador', 'Posición', 'Partidos', 'Goles', 'Asistencias', 'Amarillas', 'Rojas'],
       roster.map((p) => {
         const s = stats.get(p.id);
-        return [p.number, p.name, p.position, s.pj, s.goles, s.asistencias, s.amarillas, s.rojas];
+        return basket
+          ? [p.number, p.name, p.position, s.pj, s.puntos, s.triples, s.asistencias, s.faltas]
+          : [p.number, p.name, p.position, s.pj, s.goles, s.asistencias, s.amarillas, s.rojas];
       }),
     );
 
@@ -148,7 +157,7 @@ export default function EquipoDetalle() {
             ['Posición', row ? `${position + 1}°` : '-'],
             ['Partidos', row?.pj ?? 0],
             ['Puntos', row?.pts ?? 0],
-            ['Goles a favor / en contra', row ? `${row.gf} / ${row.gc}` : '-'],
+            [`${sport.words.forAgainstLong[0]} / en contra`, row ? `${row.gf} / ${row.gc}` : '-'],
           ].map(([label, value]) => (
             <div key={label} className="col-6 col-md-3">
               <div className="p-3 bg-light rounded-3 border h-100">
@@ -185,10 +194,21 @@ export default function EquipoDetalle() {
                   <th>Jugador</th>
                   <th>Posición</th>
                   <th className="text-center" title="Partidos jugados">PJ</th>
-                  <th className="text-center">Goles</th>
-                  <th className="text-center">Asist.</th>
-                  <th className="text-center" title="Tarjetas amarillas">TA</th>
-                  <th className="text-center" title="Tarjetas rojas">TR</th>
+                  {basket ? (
+                    <>
+                      <th className="text-center" title="Puntos anotados">PTS</th>
+                      <th className="text-center" title="Triples">3P</th>
+                      <th className="text-center">Asist.</th>
+                      <th className="text-center" title="Faltas (personales y técnicas)">Faltas</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="text-center">Goles</th>
+                      <th className="text-center">Asist.</th>
+                      <th className="text-center" title="Tarjetas amarillas">TA</th>
+                      <th className="text-center" title="Tarjetas rojas">TR</th>
+                    </>
+                  )}
                   <th className="text-end no-print">Acciones</th>
                 </tr>
               </thead>
@@ -201,10 +221,10 @@ export default function EquipoDetalle() {
                       <td><Link to={`/jugadores/${p.id}`} className="fw-semibold text-decoration-none">{p.name}</Link></td>
                       <td className="text-secondary">{p.position}</td>
                       <td className="text-center">{s.pj}</td>
-                      <td className="text-center fw-semibold">{s.goles}</td>
-                      <td className="text-center">{s.asistencias}</td>
-                      <td className="text-center">{s.amarillas}</td>
-                      <td className="text-center">{s.rojas}</td>
+                      <td className="text-center fw-semibold">{basket ? s.puntos : s.goles}</td>
+                      <td className="text-center">{basket ? s.triples : s.asistencias}</td>
+                      <td className="text-center">{basket ? s.asistencias : s.amarillas}</td>
+                      <td className="text-center">{basket ? s.faltas : s.rojas}</td>
                       <td className="text-end text-nowrap no-print">
                         {canEditPlayers && (<button type="button" className="btn btn-sm btn-outline-dark me-1" onClick={guard(canEditPlayers, () => setPlayerModal({ player: p }), 'editar jugadores de este equipo')} aria-label={`Editar ${p.name}`}>
                           <Pencil size={14} />
@@ -230,7 +250,7 @@ export default function EquipoDetalle() {
         <TeamModal team={team} tournaments={tournaments} teams={teams} onSave={async (data) => { const r = await updateTeam(id, data); if (r.ok) setTeamModal(false); else window.alert(r.error); }} onHide={() => setTeamModal(false)} />
       )}
       {playerModal && (
-        <PlayerModal key={playerModal.player?.id ?? 'nuevo'} player={playerModal.player} teamPlayers={roster} onSave={handleSavePlayer} onHide={() => setPlayerModal(null)} />
+        <PlayerModal key={playerModal.player?.id ?? 'nuevo'} player={playerModal.player} teamPlayers={roster} sport={rosterSport} onSave={handleSavePlayer} onHide={() => setPlayerModal(null)} />
       )}
       {transferring && (
         <TransferModal

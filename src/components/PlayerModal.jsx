@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import FormModal, { Field } from './FormModal';
-import { POSITIONS } from '../data/constants';
+import { SPORTS, DEFAULT_SPORT } from '../data/sports';
 
-export default function PlayerModal({ player, teamPlayers, onSave, onHide }) {
+// Las posiciones dependen del deporte del equipo (básquetbol por defecto).
+export default function PlayerModal({ player, teamPlayers, sport = SPORTS[DEFAULT_SPORT], onSave, onHide }) {
   const isEditing = Boolean(player);
+  const POSITIONS = sport.positions;
   const [values, setValues] = useState({
     name: player?.name ?? '',
     number: player?.number ?? '',
@@ -23,7 +25,7 @@ export default function PlayerModal({ player, teamPlayers, onSave, onHide }) {
     const name = values.name.trim();
     const number = Number(values.number);
     if (!name) found.name = 'Ingresa el nombre del jugador.';
-    if (!Number.isInteger(number) || number < 1 || number > 99) found.number = 'Ingresa un número entre 1 y 99.';
+    if (values.number === '' || !Number.isInteger(number) || number < 0 || number > 99) found.number = 'Ingresa un número entre 0 y 99.';
     else if (teamPlayers.some((p) => p.id !== player?.id && p.number === number)) found.number = 'Ese número ya está en el plantel.';
     if (values.birthDate && values.birthDate > today) found.birthDate = 'La fecha no puede ser futura.';
     setErrors(found);
@@ -39,11 +41,11 @@ export default function PlayerModal({ player, teamPlayers, onSave, onHide }) {
       <div className="row g-3">
         <div className="col-6">
           <Field id="jugador-numero" label="Número de camiseta" error={errors.number}>
-            <Form.Control type="number" min="1" max="99" value={values.number} onChange={setField('number')} isInvalid={Boolean(errors.number)} />
+            <Form.Control type="number" min="0" max="99" value={values.number} onChange={setField('number')} isInvalid={Boolean(errors.number)} />
           </Field>
         </div>
         <div className="col-6">
-          <Field id="jugador-posicion" label="Posición">
+          <Field id="jugador-posicion" label={`Posición (${sport.label.toLowerCase()})`}>
             <Form.Select value={values.position} onChange={setField('position')}>
               {POSITIONS.map((p) => (
                 <option key={p} value={p}>{p}</option>

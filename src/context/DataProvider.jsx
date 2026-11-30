@@ -189,6 +189,9 @@ export default function DataProvider({ children }) {
       setMatches((prev) => prev.map((m) => (m.id === matchId ? { ...m, minute } : m))); // respuesta inmediata
       return run(() => api.setMinuto(matchId, minute));
     },
+    // Reloj del acta: solo se pone en marcha o se detiene; lo lleva el servidor.
+    toggleClock: (matchId, running) => run(() => api.reloj(matchId, running ? 'pausar' : 'iniciar'), loadMatches),
+    nextPeriod: (matchId) => run(() => api.siguientePeriodo(matchId), loadMatches),
     addEvent: (matchId, data) => run(() => api.addEvento(matchId, eventToApi(data)), loadMatches),
     undoLastEvent: (matchId) => run(() => api.deshacerEvento(matchId), loadMatches),
     finishMatch: (matchId) => run(() => api.finalizarPartido(matchId), () => Promise.all([loadMatches(), loadPredictions()])),

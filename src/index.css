@@ -582,6 +582,20 @@ body {
 .sh-pos-3 { background: linear-gradient(135deg, #FDBA74, #B45309); color: #fff; }
 .sh-pts { color: var(--sh-violet-dark); }
 
+/* Reloj del acta */
+.sh-clock {
+  min-width: 7.5rem;
+  padding: 0.2rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #FCD34D;
+  background: linear-gradient(135deg, #1B0B3A, #3B0F70);
+  box-shadow: 0 10px 24px -12px rgba(27, 11, 58, 0.8);
+}
+.sh-clock.text-danger { color: #FB7185 !important; }
+
 /* Tabla que en celular se convierte en tarjetas apiladas */
 @media (max-width: 767.98px) {
   .table-stack { border: 0 !important; }

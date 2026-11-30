@@ -49,6 +49,8 @@ export const deportivosService = {
 
   iniciarPartido: (id, alineacion) => fetchApi(`/partidos/${id}/iniciar`, json('POST', { alineacion })),
   setMinuto: (id, minuto) => fetchApi(`/partidos/${id}/minuto`, json('PUT', { minuto })),
+  reloj: (id, accion) => fetchApi(`/partidos/${id}/reloj`, json('POST', { accion })),
+  siguientePeriodo: (id) => fetchApi(`/partidos/${id}/periodo`, { method: 'POST' }),
   addEvento: (id, data) => fetchApi(`/partidos/${id}/eventos`, json('POST', data)),
   deshacerEvento: (id) => fetchApi(`/partidos/${id}/eventos/ultimo`, { method: 'DELETE' }),
   finalizarPartido: (id) => fetchApi(`/partidos/${id}/finalizar`, { method: 'POST' }),

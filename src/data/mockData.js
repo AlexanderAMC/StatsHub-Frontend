@@ -2,12 +2,15 @@ import { MATCH_STATUS } from './constants';
 
 const { SCHEDULED, LIVE, FINISHED } = MATCH_STATUS;
 
+// Marcador de ejemplo del login: un partido de básquetbol en el 4.º cuarto (reloj en cuenta regresiva).
 export const LOGIN_PREVIEW = {
-  home: 'Deportivo Puente Alto',
-  away: 'Real Academia',
-  scoreHome: 2,
-  scoreAway: 1,
-  minute: 75,
+  home: 'Toros de Puente Alto',
+  away: 'Halcones de La Florida',
+  scoreHome: 78,
+  scoreAway: 74,
+  period: '4.º cuarto',
+  secondsLeft: 7 * 60 + 35,
+  periodSeconds: 10 * 60,
 };
 
 export const INITIAL_CATEGORIES = ['Fútbolito Varones', 'Fútbol 11', 'Fútbol Sala', 'Damas', 'Senior', 'Juvenil', 'Infantil'];

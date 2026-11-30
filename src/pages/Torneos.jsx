@@ -6,6 +6,7 @@ import LeagueModal from '../components/LeagueModal';
 import RestrictedActionModal from '../components/RestrictedActionModal';
 import TournamentModal from '../components/TournamentModal';
 import { STATUS_BADGE, TOURNAMENT_STATUSES } from '../data/constants';
+import { sportOf } from '../data/sports';
 import { PERMISSIONS, isLeagueManagerRole } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
@@ -105,10 +106,10 @@ export default function Torneos() {
             )}
             {visible.map((t) => (
               <tr key={t.id}>
-                <td className="fw-bold text-dark">{t.name}<span className="d-block small text-muted fw-normal">Temporada {t.season}</span></td>
+                <td className="fw-bold text-dark">{t.name}<span className="d-block small text-muted fw-normal"><span className={`badge me-1 ${t.sport === "BASQUETBOL" ? "bg-warning text-dark" : "bg-success"}`}>{sportOf(t.sport).label}</span>Temporada {t.season}</span></td>
                 <td className="text-secondary">{t.category}</td>
                 <td className="small text-secondary text-nowrap">{formatDateShort(t.startDate)}<br />{formatDateShort(t.endDate)}</td>
-                <td className="text-center fw-medium">{teams.filter((team) => team.tournamentId === t.id).length} / {t.teams}</td>
+                <td className="text-center fw-medium">{teams.filter((team) => team.tournamentIds.includes(t.id)).length} / {t.teams}</td>
                 <td className="text-center"><span className={`badge px-3 py-1 rounded-pill ${STATUS_BADGE[t.status] ?? 'bg-secondary'}`}>{t.status}</span></td>
                 <td className="text-end text-nowrap">
                   {canManage && (<button type="button" className="btn btn-sm btn-outline-dark me-2" onClick={guarded(() => setModal({ tournament: t }))}>

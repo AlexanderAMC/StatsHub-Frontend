@@ -12,6 +12,9 @@ import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { byDateTime, formatDate } from '../utils/dates';
 import { predictMatch } from '../utils/predict';
+import { liveLabel } from '../utils/clock';
+import { sportOf } from '../data/sports';
+import { useNow } from '../hooks/useNow';
 
 const { SCHEDULED, LIVE, FINISHED } = MATCH_STATUS;
 const VIEWS = [
@@ -29,6 +32,7 @@ export default function Calendario() {
   } = useData();
   const { can } = useAuth();
   const navigate = useNavigate();
+  const now = useNow(matches.some((m) => m.clockStartedAt)); // relojes en vivo
   const canSchedule = can(PERMISSIONS.SCHEDULE_MATCHES);
   const canRecord = can(PERMISSIONS.RECORD_MATCHES);
 
@@ -64,7 +68,7 @@ export default function Calendario() {
   const predictionFor = (m) => {
     if (predictions[m.id]) return predictions[m.id];
     const finished = matches.filter((x) => x.tournamentId === m.tournamentId && x.status === FINISHED);
-    return predictMatch(m.homeId, m.awayId, finished);
+    return predictMatch(m.homeId, m.awayId, finished, sportOf(m.sport));
   };
 
   const handleSaveMatch = async (data) => {
@@ -151,7 +155,8 @@ export default function Calendario() {
                     <div className="row g-2 align-items-center">
                       <div className="col-12 col-md-2">
                         <span className="h5 fw-bold text-dark mb-0 d-block">{m.time}</span>
-                        <span className={`badge ${MATCH_BADGE[m.status]}`}>{m.status === LIVE ? `● En vivo ${m.minute}'` : m.status}</span>
+                        <span className={`badge ${MATCH_BADGE[m.status]}`}>{m.status === LIVE ? `● En vivo · ${liveLabel(m, now)}` : m.status}</span>
+                        <span className={`badge ms-1 ${m.sport === 'BASQUETBOL' ? 'bg-warning text-dark' : 'bg-success'}`}>{sportOf(m.sport).label}</span>
                       </div>
                       <div className="col-12 col-md-5">
                         <div className="sh-matchup">
@@ -191,7 +196,7 @@ export default function Calendario() {
                     </div>
                     {prediction && (
                       <p className="small text-muted mb-0 mt-2 pt-2 border-top">
-                        Probabilidad estimada: {teamName(m.homeId)} {pct(prediction.home)}, empate {pct(prediction.draw)}, {teamName(m.awayId)} {pct(prediction.away)}.
+                        Probabilidad estimada: {teamName(m.homeId)} {pct(prediction.home)}{sportOf(m.sport).allowDraw ? `, empate ${pct(prediction.draw)}` : ''}, {teamName(m.awayId)} {pct(prediction.away)}.
                       </p>
                     )}
                   </div>

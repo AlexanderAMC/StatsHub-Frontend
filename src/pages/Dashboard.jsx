@@ -6,6 +6,9 @@ import { MATCH_STATUS } from '../data/constants';
 import { PERMISSIONS } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
+import { useNow } from '../hooks/useNow';
+import { sportOf } from '../data/sports';
+import { liveLabel } from '../utils/clock';
 import { byDateTime, formatDateShort } from '../utils/dates';
 
 // Metas del informe de formulación del proyecto (indicadores de éxito y requerimientos no funcionales).
@@ -24,6 +27,7 @@ export default function Dashboard() {
 
   const activeTournaments = tournaments.filter((t) => t.status === 'En Curso').length;
   const liveMatches = matches.filter((m) => m.status === MATCH_STATUS.LIVE);
+  const now = useNow(liveMatches.some((m) => m.clockStartedAt));
   const upcoming = matches.filter((m) => m.status === MATCH_STATUS.SCHEDULED).sort(byDateTime);
 
   return (
@@ -63,7 +67,10 @@ export default function Dashboard() {
                       <div className="fw-bold text-dark">{teamName(m.awayId)}</div>
                     </div>
                     <div className="d-flex align-items-center justify-content-between mt-2">
-                      <small className="text-muted">Minuto {m.minute}&apos;</small>
+                      <small className="text-muted">
+                        <span className={`badge me-1 ${m.sport === 'BASQUETBOL' ? 'bg-warning text-dark' : 'bg-success'}`}>{sportOf(m.sport).label}</span>
+                        {liveLabel(m, now)}{m.clockStartedAt ? '' : ' (detenido)'}
+                      </small>
                       {canRecord && (<Link to={`/actas?partido=${m.id}`} className="btn btn-sm btn-outline-dark d-flex align-items-center gap-1">
                          Abrir acta
                       </Link>)}

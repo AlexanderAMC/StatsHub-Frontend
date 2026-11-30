@@ -14,7 +14,7 @@ const PERIODS = [
 ];
 const ICONS = { BASICO: Star, PRO: Zap, ULTRA: Crown };
 const FEATURES = {
-  BASICO: ['Goleadores, asistencias y Fair Play', 'Fichas completas de jugadores', 'Exportar reportes (Excel y PDF)'],
+  BASICO: ['Anotadores, goleadores, asistencias y Fair Play', 'Fichas completas de jugadores', 'Exportar reportes (Excel y PDF)'],
   PRO: ['Todo lo del plan Básico', 'Panel de rendimiento del equipo', 'Predicción de resultados con Machine Learning', 'Gestionar el plantel de tu equipo y pagar sus cobros'],
   ULTRA: ['Todo lo del plan Pro', 'Crear y administrar tus propios torneos', 'Fixture, actas, árbitros y estadígrafos', 'Cobrar inscripciones y planillas con Flow', 'Liquidar los pagos de tus oficiales'],
 };

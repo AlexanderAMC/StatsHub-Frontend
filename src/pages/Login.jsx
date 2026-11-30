@@ -12,8 +12,8 @@ const AMBER = '#F59E0B';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const FEATURES = [
-  { icon: Radio, title: 'Marcadores en vivo', text: 'Sigue cada partido minuto a minuto.' },
-  { icon: FileText, title: 'Actas digitales', text: 'Goles y tarjetas registrados al instante.' },
+  { icon: Radio, title: 'Marcadores en vivo', text: 'Básquetbol y fútbol con reloj en tiempo real.' },
+  { icon: FileText, title: 'Actas digitales', text: 'Canastas, faltas, goles y tarjetas al instante.' },
   { icon: BarChart2, title: 'Posiciones automáticas', text: 'La tabla se actualiza sola.' },
 ];
 
@@ -357,11 +357,11 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mode, setMode] = useState('login');
-  const [minute, setMinute] = useState(LOGIN_PREVIEW.minute);
+  const [secondsLeft, setSecondsLeft] = useState(LOGIN_PREVIEW.secondsLeft);
 
   // El minuto del marcador de ejemplo avanza solo.
   useEffect(() => {
-    const id = setInterval(() => setMinute((m) => (m >= 89 ? LOGIN_PREVIEW.minute : m + 1)), 5000);
+    const id = setInterval(() => setSecondsLeft((s) => (s <= 0 ? LOGIN_PREVIEW.secondsLeft : s - 1)), 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -415,14 +415,14 @@ export default function Login() {
               <span className="badge bg-danger rounded-pill px-3 py-2 d-inline-flex align-items-center">
                 <span className="live-dot" aria-hidden="true" /> EN VIVO
               </span>
-              <span className="small text-white-50" aria-live="off">Minuto {minute}&apos;</span>
+              <span className="small text-white-50 font-display fs-6" aria-live="off">{LOGIN_PREVIEW.period} · {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}</span>
             </div>
             <div className="sh-matchup">
               <span className="d-flex align-items-center justify-content-end gap-2 fw-semibold">
                 <span className="text-end">{LOGIN_PREVIEW.home}</span>
                 <span className="login-crest">{initialsOf(LOGIN_PREVIEW.home)}</span>
               </span>
-              <span key={minute} className="font-display fw-bold text-nowrap score-tick login-score">
+              <span className="font-display fw-bold text-nowrap login-score">
                 {LOGIN_PREVIEW.scoreHome} - {LOGIN_PREVIEW.scoreAway}
               </span>
               <span className="d-flex align-items-center gap-2 fw-semibold">
@@ -431,7 +431,7 @@ export default function Login() {
               </span>
             </div>
             <div className="login-minute-track mt-3" aria-hidden="true">
-              <span style={{ width: `${Math.min(100, (minute / 90) * 100)}%` }} />
+              <span style={{ width: `${Math.min(100, ((LOGIN_PREVIEW.periodSeconds - secondsLeft) / LOGIN_PREVIEW.periodSeconds) * 100)}%` }} />
             </div>
           </div>
         </div>
