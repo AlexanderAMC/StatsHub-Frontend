@@ -105,7 +105,7 @@ export default function Calendario() {
             {canSchedule && (<button type="button" className="btn btn-outline-dark d-flex align-items-center gap-2" onClick={guard(canSchedule, () => setShowFixture(true), 'generar el fixture de un torneo')}>
               <CalendarPlus size={18} /> Generar fixture
             </button>)}
-            {canSchedule && (<button type="button" className="btn text-white fw-bold d-flex align-items-center gap-2" style={{ backgroundColor: '#1E0A3C' }} onClick={guard(canSchedule, () => setMatchModal({ match: null }), 'programar partidos')}>
+            {canSchedule && (<button type="button" className="btn fw-bold d-flex align-items-center gap-2 btn-brand" onClick={guard(canSchedule, () => setMatchModal({ match: null }), 'programar partidos')}>
               <Plus size={18} /> Programar partido
             </button>)}
           </div>
@@ -154,10 +154,12 @@ export default function Calendario() {
                         <span className={`badge ${MATCH_BADGE[m.status]}`}>{m.status === LIVE ? `● En vivo ${m.minute}'` : m.status}</span>
                       </div>
                       <div className="col-12 col-md-5">
-                        <div className="d-flex align-items-center justify-content-between gap-2">
-                          <span className="fw-bold text-dark text-start flex-grow-1" style={{ width: '38%' }}>{teamName(m.homeId)}</span>
-                          <span className="badge bg-light text-dark border fs-6 px-3 py-2 text-nowrap">{m.status === SCHEDULED ? 'vs' : `${m.scoreHome} - ${m.scoreAway}`}</span>
-                          <span className="fw-bold text-dark text-end flex-grow-1" style={{ width: '38%' }}>{teamName(m.awayId)}</span>
+                        <div className="sh-matchup">
+                          <span className="fw-bold text-dark">{teamName(m.homeId)}</span>
+                          {m.status === SCHEDULED
+                            ? <span className="badge rounded-pill fs-6 px-3 py-2 text-nowrap" style={{ background: '#EFEAFB', color: '#4C1D95' }}>vs</span>
+                            : <span className="sh-scoreboard badge fs-6 px-3 py-2 text-nowrap">{m.scoreHome} - {m.scoreAway}</span>}
+                          <span className="fw-bold text-dark">{teamName(m.awayId)}</span>
                         </div>
                       </div>
                       <div className="col-12 col-md-5 d-flex flex-column gap-2 align-items-md-end">

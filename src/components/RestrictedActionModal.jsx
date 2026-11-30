@@ -11,7 +11,7 @@ export default function RestrictedActionModal({ show, onHide, action }) {
 
   return (
     <Modal show={show} onHide={onHide} centered>
-      <Modal.Header closeButton closeVariant="white" className="text-white border-0" style={{ backgroundColor: '#1E0A3C' }}>
+      <Modal.Header closeButton closeVariant="white" className="text-white border-0 sh-grad-brand">
         <Modal.Title as="h5" className="fw-bold d-flex align-items-center gap-2">
           <Lock size={20} className="text-warning" />
           {isGuest ? 'Inicia sesión para continuar' : 'Sin permiso'}
@@ -32,8 +32,7 @@ export default function RestrictedActionModal({ show, onHide, action }) {
           <Link
             to="/login"
             state={{ from: location }}
-            className="btn text-white fw-bold"
-            style={{ backgroundColor: '#1E0A3C' }}
+            className="btn fw-bold btn-brand"
           >
             Iniciar sesión
           </Link>

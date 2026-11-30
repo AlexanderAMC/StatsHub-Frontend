@@ -63,8 +63,7 @@ export default function Torneos() {
           {canManage && (<button
             type="button"
             onClick={guarded(() => setModal({ tournament: null }))}
-            className="btn text-white fw-bold d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm"
-            style={{ backgroundColor: '#1E0A3C' }}
+            className="btn fw-bold d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm btn-brand"
           >
             <Plus size={18} /> Crear nuevo torneo
           </button>)}
@@ -116,7 +115,7 @@ export default function Torneos() {
                     <Pencil size={14} className="me-1" /> Editar
                   </button>)}
                   <Link to={`/equipos?torneo=${t.id}`} className="btn btn-sm btn-outline-dark me-2">Equipos</Link>
-                  <Link to={`/estadisticas?torneo=${t.id}`} className="btn btn-sm text-white me-2" style={{ backgroundColor: '#1E0A3C' }}>Posiciones</Link>
+                  <Link to={`/estadisticas?torneo=${t.id}`} className="btn btn-sm me-2 btn-brand">Posiciones</Link>
                   {canManage && (<button type="button" className="btn btn-sm btn-outline-danger" onClick={guarded(() => handleDelete(t))} aria-label={`Eliminar ${t.name}`}>
                     <Trash2 size={14} />
                   </button>)}

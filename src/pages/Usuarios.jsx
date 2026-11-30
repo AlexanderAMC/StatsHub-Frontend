@@ -31,26 +31,26 @@ export default function Usuarios() {
           <h2 className="h4 fw-bold m-0" style={{ color: '#1E0A3C' }}>Usuarios y roles</h2>
           <p className="text-muted small mb-0">Asigna roles, bloquea o elimina cuentas. {accounts.length} cuentas registradas.</p>
         </div>
-        <div className="d-flex flex-wrap gap-2">
-        <button type="button" className="btn btn-sm text-white fw-bold d-flex align-items-center gap-1" style={{ backgroundColor: '#1E0A3C' }} onClick={() => setEditing({ account: null })}>
-          <UserPlus size={16} /> Nuevo usuario
-        </button>
-        <div className="input-group input-group-sm" style={{ maxWidth: '280px' }}>
-          <span className="input-group-text bg-light border-0"><Search size={16} className="text-muted" /></span>
-          <input type="search" className="form-control border-0 bg-light" placeholder="Buscar por nombre o correo" aria-label="Buscar usuarios" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <div className="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 col-12 col-md-auto">
+          <div className="input-group input-group-sm flex-nowrap" style={{ minWidth: '270px' }}>
+            <span className="input-group-text bg-light border-0"><Search size={16} className="text-muted" /></span>
+            <input type="search" className="form-control border-0 bg-light" placeholder="Buscar por nombre o correo" aria-label="Buscar usuarios" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <button type="button" className="btn btn-sm btn-brand fw-bold d-flex align-items-center justify-content-center gap-1 text-nowrap" onClick={() => setEditing({ account: null })}>
+            <UserPlus size={16} /> Nuevo usuario
+          </button>
         </div>
       </div>
 
       <div className="table-responsive">
-        <table className="table table-hover align-middle border">
+        <table className="table table-hover align-middle border table-stack">
           <thead className="table-light">
             <tr><th>Usuario</th><th>Rol</th><th className="text-center">Estado</th><th className="text-end">Acciones</th></tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-center text-muted py-5">
+                <td colSpan={4} className="text-center text-muted py-5 table-stack-full">
                   {accounts.length === 0 ? "Cargando usuarios o no hay usuarios registrados..." : "No hay usuarios que coincidan con la búsqueda."}
                 </td>
               </tr>
@@ -69,7 +69,7 @@ export default function Usuarios() {
                     <span className="fw-bold text-dark d-block">{a.name}{isSelf && <span className="badge bg-warning text-dark ms-2">Tú</span>}</span>
                     <span className="small text-muted">{a.email}</span>
                   </td>
-                  <td>
+                  <td data-label="Rol">
                     <select 
                       className="form-select form-select-sm" 
                       style={{ minWidth: '150px' }} 
@@ -85,12 +85,12 @@ export default function Usuarios() {
                       })}
                     </select>
                   </td>
-                  <td className="text-center">
+                  <td data-label="Estado" className="text-center">
                     <span className={`badge rounded-pill px-3 py-1 ${a.status === 'activo' ? 'bg-success' : 'bg-danger'}`}>
                       {a.status === 'activo' ? 'Activo' : 'Bloqueado'}
                     </span>
                   </td>
-                  <td className="text-end text-nowrap">
+                  <td data-label="Acciones" className="text-end text-nowrap">
                     <button type="button" className="btn btn-sm btn-outline-dark me-2" onClick={() => setEditing({ account: a })} aria-label={`Editar a ${a.name}`}>
                       <Pencil size={14} />
                     </button>

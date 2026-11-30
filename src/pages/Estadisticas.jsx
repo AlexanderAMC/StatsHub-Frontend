@@ -51,10 +51,10 @@ const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 const STANDING_COLUMNS = [
   { key: 'pj', label: 'PJ', title: 'Partidos jugados' },
   { key: 'pg', label: 'PG', title: 'Partidos ganados' },
-  { key: 'pe', label: 'PE', title: 'Partidos empatados' },
-  { key: 'pp', label: 'PP', title: 'Partidos perdidos' },
-  { key: 'gf', label: 'GF', title: 'Goles a favor' },
-  { key: 'gc', label: 'GC', title: 'Goles en contra' },
+  { key: 'pe', label: 'PE', title: 'Partidos empatados', wide: true },
+  { key: 'pp', label: 'PP', title: 'Partidos perdidos', wide: true },
+  { key: 'gf', label: 'GF', title: 'Goles a favor', wide: true },
+  { key: 'gc', label: 'GC', title: 'Goles en contra', wide: true },
   { key: 'dg', label: 'DG', title: 'Diferencia de gol' },
 ];
 
@@ -62,23 +62,23 @@ function StandingsTable({ rows }) {
   return (
     <div className="table-responsive">
       <table className="table table-striped align-middle border">
-        <thead className="table-dark" style={{ '--bs-table-bg': '#1E0A3C', '--bs-table-color': '#fff' }}>
+        <thead className="table-dark">
           <tr>
             <th scope="col">#</th>
             <th scope="col">Equipo</th>
-            {STANDING_COLUMNS.map((c) => <th key={c.key} scope="col" className="text-center" title={c.title}>{c.label}</th>)}
+            {STANDING_COLUMNS.map((c) => <th key={c.key} scope="col" className={`text-center ${c.wide ? 'd-none d-sm-table-cell' : ''}`} title={c.title}>{c.label}</th>)}
             <th scope="col" className="text-center" title="Puntos">PTS</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={row.teamId}>
-              <td className={`fw-bold ${i === 0 && row.pj > 0 ? 'text-warning' : ''}`}>{i + 1}</td>
+              <td><span className={`sh-pos ${i < 3 && row.pj > 0 ? `sh-pos-${i + 1}` : ''}`}>{i + 1}</span></td>
               <td><Link to={`/equipos/${row.teamId}`} className="fw-bold text-dark text-decoration-none">{row.team}</Link></td>
               {STANDING_COLUMNS.map((c) => (
-                <td key={c.key} className="text-center">{c.key === 'dg' && row.dg > 0 ? `+${row.dg}` : row[c.key]}</td>
+                <td key={c.key} className={`text-center ${c.wide ? 'd-none d-sm-table-cell' : ''}`}>{c.key === 'dg' && row.dg > 0 ? `+${row.dg}` : row[c.key]}</td>
               ))}
-              <td className="text-center fw-bold text-dark fs-6">{row.pts}</td>
+              <td className="text-center fw-bold sh-pts fs-6">{row.pts}</td>
             </tr>
           ))}
         </tbody>
@@ -152,7 +152,7 @@ function PerformanceTable({ rows }) {
                 <div className="d-flex align-items-center gap-2">
                   <span className="fw-bold text-dark" style={{ width: '2.8rem' }}>{r.pj ? `${pct(r.pts / (3 * r.pj))}%` : '-'}</span>
                   <div className="progress flex-grow-1" style={{ height: '8px' }} role="img" aria-label="Efectividad">
-                    <div className="progress-bar" style={{ width: `${r.pj ? pct(r.pts / (3 * r.pj)) : 0}%`, backgroundColor: '#1E0A3C' }} />
+                    <div className="progress-bar" style={{ width: `${r.pj ? pct(r.pts / (3 * r.pj)) : 0}%`, background: 'var(--sh-grad-brand)' }} />
                   </div>
                 </div>
               </td>
@@ -188,7 +188,7 @@ function PredictionTable({ items, teamName }) {
                 </td>
                 <td>
                   <div className="progress" style={{ height: '10px' }} role="img" aria-label={`Local ${pct(prediction.home)}%, empate ${pct(prediction.draw)}%, visita ${pct(prediction.away)}%`}>
-                    <div className="progress-bar" style={{ width: `${prediction.home * 100}%`, backgroundColor: '#1E0A3C' }} />
+                    <div className="progress-bar" style={{ width: `${prediction.home * 100}%`, background: 'var(--sh-grad-brand)' }} />
                     <div className="progress-bar bg-secondary" style={{ width: `${prediction.draw * 100}%` }} />
                     <div className="progress-bar bg-warning" style={{ width: `${prediction.away * 100}%` }} />
                   </div>
@@ -315,10 +315,10 @@ export default function Estadisticas() {
         </select>
       </div>
 
-      <ul className="nav nav-tabs mb-3 no-print" role="tablist">
+      <ul className="sh-tabs mb-3 no-print" role="tablist">
         {views.map((v) => (
           <li className="nav-item" key={v.id} role="presentation">
-            <button type="button" role="tab" aria-selected={view === v.id} className={`nav-link ${view === v.id ? 'active fw-bold' : 'text-secondary'}`} onClick={() => update({ vista: v.id })}>
+            <button type="button" role="tab" aria-selected={view === v.id} className={`nav-link ${view === v.id ? 'active' : ''}`} onClick={() => update({ vista: v.id })}>
               {v.label}
             </button>
           </li>

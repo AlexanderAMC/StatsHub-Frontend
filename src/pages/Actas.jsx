@@ -144,10 +144,10 @@ export default function Actas() {
 
             <div className="p-3 p-md-4 bg-light rounded-3 border mb-3 text-center">
               <span className="badge bg-danger mb-2">EN VIVO · minuto {match.minute}&apos;</span>
-              <div className="d-flex align-items-center justify-content-around gap-2 my-2">
-                <div className="fw-bold fs-5 text-dark" style={{ width: '35%' }}>{teamName(match.homeId)}</div>
-                <div className="fs-1 fw-bold text-warning bg-dark px-3 px-md-4 py-1 rounded-3 shadow-sm text-nowrap">{match.scoreHome} - {match.scoreAway}</div>
-                <div className="fw-bold fs-5 text-dark" style={{ width: '35%' }}>{teamName(match.awayId)}</div>
+              <div className="sh-matchup sh-matchup-lg my-2">
+                <div className="fw-bold text-dark lh-sm">{teamName(match.homeId)}</div>
+                <div className="sh-scoreboard fw-bold px-3 px-md-4 py-1 rounded-3 text-nowrap">{match.scoreHome} - {match.scoreAway}</div>
+                <div className="fw-bold text-dark lh-sm">{teamName(match.awayId)}</div>
               </div>
             </div>
 
@@ -176,7 +176,7 @@ export default function Actas() {
               <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => undoLastEvent(match.id).then(notifyError)} disabled={matchEvents.length === 0}>
                 <Undo2 size={16} /> Deshacer último evento
               </button>
-              <button type="button" className="btn text-white fw-bold" style={{ backgroundColor: '#1E0A3C' }} onClick={handleFinish}>
+              <button type="button" className="btn fw-bold btn-brand" onClick={handleFinish}>
                 Finalizar partido
               </button>
             </div>

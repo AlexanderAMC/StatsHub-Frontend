@@ -45,7 +45,7 @@ export default function Restablecer() {
         ) : status === 'done' ? (
           <div role="status">
             <div className="alert alert-success">Tu contraseña fue actualizada. Por seguridad, se cerraron tus otras sesiones.</div>
-            <Link to="/login" className="btn text-white fw-bold w-100" style={{ backgroundColor: BRAND }}>Iniciar sesión</Link>
+            <Link to="/login" className="btn fw-bold w-100 btn-brand">Iniciar sesión</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
@@ -60,7 +60,7 @@ export default function Restablecer() {
             <label htmlFor="reset-confirm" className="form-label fw-semibold">Confirmar contraseña</label>
             <input id="reset-confirm" type={show ? 'text' : 'password'} className="form-control mb-3" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             <div role="alert">{error && <div className="alert alert-danger py-2 small">{error}</div>}</div>
-            <button type="submit" className="btn text-white fw-bold w-100" style={{ backgroundColor: BRAND }} disabled={status === 'loading'}>
+            <button type="submit" className="btn fw-bold w-100 btn-brand" disabled={status === 'loading'}>
               {status === 'loading' ? 'Guardando…' : 'Guardar contraseña'}
             </button>
           </form>

@@ -93,7 +93,7 @@ export default function Planes() {
                     ))}
                   </ul>
                   <button
-                    type="button" className="btn text-white fw-bold mt-auto" style={{ backgroundColor: BRAND }}
+                    type="button" className="btn fw-bold mt-auto btn-brand"
                     disabled={isGuest || !user || lower || busy !== ''}
                     onClick={() => buy(plan.codigo)}
                   >

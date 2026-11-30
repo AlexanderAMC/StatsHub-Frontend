@@ -72,7 +72,7 @@ export default function ProfileModal({ show, onHide }) {
 
   return (
     <Modal show={show} onHide={onHide} centered>
-      <Modal.Header closeButton closeVariant="white" className="text-white border-0" style={{ backgroundColor: '#1E0A3C' }}>
+      <Modal.Header closeButton closeVariant="white" className="text-white border-0 sh-grad-brand">
         <Modal.Title as="h5" className="fw-bold d-flex align-items-center gap-2">
           <User size={20} className="text-warning" /> Mi perfil
         </Modal.Title>

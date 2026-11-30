@@ -39,7 +39,7 @@ export default function ActaValidationPanel() {
             <span className="text-muted small fw-normal ms-2">{formatDateShort(m.date)}</span>
           </div>
           <textarea className="form-control form-control-sm mb-2" rows={3} aria-label="Informe arbitral" placeholder="Informe arbitral…" value={drafts[m.id] ?? ''} onChange={(e) => setDrafts({ ...drafts, [m.id]: e.target.value })} />
-          <button type="button" className="btn btn-sm text-white" style={{ backgroundColor: '#1E0A3C' }} onClick={() => submit(m)}>Validar acta</button>
+          <button type="button" className="btn btn-sm btn-brand" onClick={() => submit(m)}>Validar acta</button>
         </div>
       ))}
     </div>

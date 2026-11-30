@@ -67,7 +67,7 @@ export default function Oficiales() {
             </select>
           </div>
           <div className="col-12 col-md-4">
-            <button type="button" className="btn btn-sm text-white w-100" style={{ backgroundColor: BRAND }} disabled={!oficial} onClick={calculate}>Calcular pendiente</button>
+            <button type="button" className="btn btn-sm w-100 btn-brand" disabled={!oficial} onClick={calculate}>Calcular pendiente</button>
           </div>
         </div>
 

@@ -53,7 +53,7 @@ export default function Equipos() {
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
             </select>
-            {canManage && (<button type="button" onClick={guarded(() => setModal({ team: null }))} className="btn text-white fw-bold d-flex align-items-center gap-2" style={{ backgroundColor: '#1E0A3C' }}>
+            {canManage && (<button type="button" onClick={guarded(() => setModal({ team: null }))} className="btn fw-bold d-flex align-items-center gap-2 btn-brand">
               <Plus size={18} /> Nuevo equipo
             </button>)}
           </div>
@@ -77,7 +77,7 @@ export default function Equipos() {
                   <span className="small text-dark">Entrenador: {team.coach || 'Sin asignar'}</span>
                   <span className="small text-dark">{players.filter((p) => p.teamId === team.id).length} jugadores</span>
                   <div className="d-flex flex-wrap gap-2 mt-auto pt-2">
-                    <Link to={`/equipos/${team.id}`} className="btn btn-sm text-white" style={{ backgroundColor: '#1E0A3C' }}>Ver plantel</Link>
+                    <Link to={`/equipos/${team.id}`} className="btn btn-sm btn-brand">Ver plantel</Link>
                     {canManage && (<button type="button" className="btn btn-sm btn-outline-dark" onClick={guarded(() => setModal({ team }))} aria-label={`Editar ${team.name}`}>
                       <Pencil size={14} />
                     </button>)}

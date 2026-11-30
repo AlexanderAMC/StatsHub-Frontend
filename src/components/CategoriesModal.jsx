@@ -54,7 +54,7 @@ export default function CategoriesModal({ onHide }) {
           />
           <input type="number" min="0" max="100" className="form-control" style={{ width: '90px' }} placeholder="Edad mín." aria-label="Edad mínima" value={minAge} onChange={(e) => setMinAge(e.target.value)} />
           <input type="number" min="0" max="100" className="form-control" style={{ width: '90px' }} placeholder="Edad máx." aria-label="Edad máxima" value={maxAge} onChange={(e) => setMaxAge(e.target.value)} />
-          <button type="submit" className="btn text-white fw-bold flex-shrink-0" style={{ backgroundColor: '#1E0A3C' }}>
+          <button type="submit" className="btn fw-bold flex-shrink-0 btn-brand">
             Agregar
           </button>
         </form>

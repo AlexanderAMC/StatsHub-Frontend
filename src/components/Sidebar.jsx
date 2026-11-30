@@ -6,27 +6,26 @@ import { NAV_ITEMS } from '../data/navItems';
 import { ROLE_LABELS } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
 
-const SIDEBAR_BG = '#1E0A3C';
-
 function SidebarContent({ onNavigate, onOpenProfile }) {
   const { user, isGuest, can, logout } = useAuth();
   const location = useLocation();
 
   return (
     <div className="d-flex flex-column h-100">
-      <div className="text-center my-2 p-2 bg-white rounded-3 shadow-sm d-flex align-items-center justify-content-center">
-        <img
-          src={logoStatsHub}
-          alt="StatsHub Deportivo"
-          className="img-fluid rounded"
-          style={{ maxHeight: '75px', objectFit: 'contain' }}
-        />
-      </div>
+      {/* Marca: fija arriba */}
+      <Link to="/" onClick={onNavigate} className="sh-sidebar-brand d-flex align-items-center gap-3 px-1 py-2 flex-shrink-0">
+        <span className="sh-logo-tile">
+          <img src={logoStatsHub} alt="" />
+        </span>
+        <span className="lh-1">
+          <span className="d-block font-display fs-4 text-white">StatsHub</span>
+          <span className="d-block font-display sh-gradient-text" style={{ fontSize: '0.95rem', letterSpacing: '0.12em' }}>Deportivo</span>
+        </span>
+      </Link>
 
-      <hr className="my-3" style={{ borderColor: '#F59E0B', opacity: 0.5 }} />
-
-      <nav aria-label="Navegación principal">
-        <ul className="nav flex-column mb-auto gap-2">
+      {/* Menú: es lo único que se desplaza, así el usuario y "Cerrar sesión" siempre se ven */}
+      <nav aria-label="Navegación principal" className="sh-nav-scroll flex-grow-1 my-3">
+        <ul className="nav flex-column gap-1">
           {NAV_ITEMS.map(({ path, label, icon: Icon, permission, anyOf, roles, members }) => {
             const locked = !((!permission || can(permission))
               && (!anyOf || anyOf.some((p) => can(p)))
@@ -42,11 +41,11 @@ function SidebarContent({ onNavigate, onOpenProfile }) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     `nav-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 fw-medium transition-all ${
-                      isActive ? 'bg-warning text-dark fw-bold shadow-sm' : 'text-white-50 hover-white'
+                      isActive ? 'sh-nav-active' : 'text-white-50 hover-white'
                     }`
                   }
                 >
-                  <Icon size={20} /> {label}
+                  <Icon size={20} className="flex-shrink-0" /> {label}
                 </NavLink>
               </li>
             );
@@ -55,7 +54,8 @@ function SidebarContent({ onNavigate, onOpenProfile }) {
       </nav>
 
       {isGuest ? (
-        <div className="mt-auto p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+        <div className="sh-sidebar-footer flex-shrink-0 pt-3">
+          <div className="p-3 rounded-3 sh-profile-btn">
           <p className="small text-white-50 mb-2">
             Estás como invitado. Inicia sesión para registrar actas y gestionar torneos.
           </p>
@@ -67,22 +67,20 @@ function SidebarContent({ onNavigate, onOpenProfile }) {
           >
             <LogIn size={16} /> Iniciar sesión
           </Link>
+          </div>
         </div>
       ) : (
-        <div className="mt-auto d-flex flex-column gap-2">
+        <div className="sh-sidebar-footer flex-shrink-0 pt-3 d-flex flex-column gap-2">
           <button
             type="button"
             onClick={() => {
               onNavigate?.();
               onOpenProfile();
             }}
-            className="btn p-2 w-100 text-start rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25"
+            className="btn p-2 w-100 text-start rounded-3 sh-profile-btn"
           >
             <span className="d-flex align-items-center gap-2">
-              <span
-                className="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                style={{ width: '38px', height: '38px' }}
-              >
+              <span className="sh-avatar" style={{ width: '38px', height: '38px' }}>
                 {user.initials}
               </span>
               <span className="overflow-hidden">
@@ -99,7 +97,7 @@ function SidebarContent({ onNavigate, onOpenProfile }) {
               onNavigate?.();
               logout();
             }}
-            className="btn btn-sm btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2"
+            className="btn btn-sm sh-logout-btn w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold"
           >
             <LogOut size={16} /> Cerrar sesión
           </button>
@@ -114,8 +112,8 @@ export default function Sidebar({ showMenu, onCloseMenu, onOpenProfile }) {
     <>
       {/* Escritorio: barra fija */}
       <aside
-        className="no-print d-none d-lg-block p-3 text-white shadow-lg sticky-top"
-        style={{ width: '280px', minWidth: '280px', height: '100vh', backgroundColor: SIDEBAR_BG }}
+        className="no-print d-none d-lg-block p-3 text-white shadow-lg sticky-top sh-sidebar"
+        style={{ width: '280px', minWidth: '280px', height: '100vh', top: 0 }}
       >
         <SidebarContent onOpenProfile={onOpenProfile} />
       </aside>
@@ -124,15 +122,15 @@ export default function Sidebar({ showMenu, onCloseMenu, onOpenProfile }) {
       <Offcanvas
         show={showMenu}
         onHide={onCloseMenu}
-        className="no-print text-white d-lg-none"
-        style={{ backgroundColor: SIDEBAR_BG, width: '280px' }}
+        className="no-print text-white d-lg-none sh-sidebar"
+        style={{ width: '280px' }}
       >
-        <Offcanvas.Header closeButton closeVariant="white">
+        <Offcanvas.Header closeButton closeVariant="white" className="pb-0">
           <Offcanvas.Title as="span" className="visually-hidden">
             Menú
           </Offcanvas.Title>
         </Offcanvas.Header>
-        <Offcanvas.Body className="pt-0">
+        <Offcanvas.Body className="pt-0 d-flex flex-column overflow-hidden">
           <SidebarContent onNavigate={onCloseMenu} onOpenProfile={onOpenProfile} />
         </Offcanvas.Body>
       </Offcanvas>

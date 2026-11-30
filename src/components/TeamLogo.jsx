@@ -9,7 +9,7 @@ export default function TeamLogo({ team, size = 48 }) {
   return (
     <span
       className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
-      style={{ ...style, backgroundColor: '#1E0A3C', fontSize: size * 0.36 }}
+      style={{ ...style, background: 'var(--sh-grad-brand)', fontSize: size * 0.36 }}
       aria-hidden="true"
     >
       {initials}

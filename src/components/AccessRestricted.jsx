@@ -29,8 +29,7 @@ export default function AccessRestricted({ feature }) {
             <Link
               to="/login"
               state={{ from: location }}
-              className="btn text-white fw-bold px-4"
-              style={{ backgroundColor: '#1E0A3C' }}
+              className="btn fw-bold px-4 btn-brand"
             >
               Iniciar sesión
             </Link>

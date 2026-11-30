@@ -29,16 +29,16 @@ export default function Dashboard() {
   return (
     <div className="d-flex flex-column gap-4">
       <div className="row g-3">
-        <div className="col-12 col-sm-6 col-xl-3">
+        <div className="col-6 col-xl-3">
           <KpiCard title="Torneos en curso" value={activeTournaments} footer={`${tournaments.length} torneos registrados`} color="primary" icon={Trophy} />
         </div>
-        <div className="col-12 col-sm-6 col-xl-3">
+        <div className="col-6 col-xl-3">
           <KpiCard title="Equipos registrados" value={teams.length} footer={`${players.length} jugadores inscritos`} color="warning" icon={Users} />
         </div>
-        <div className="col-12 col-sm-6 col-xl-3">
+        <div className="col-6 col-xl-3">
           <KpiCard title="Partidos en vivo" value={liveMatches.length} footer="Con acta digital abierta" color="danger" icon={Radio} />
         </div>
-        <div className="col-12 col-sm-6 col-xl-3">
+        <div className="col-6 col-xl-3">
           <KpiCard title="Próximos partidos" value={upcoming.length} footer="Programados en el calendario" color="success" icon={CalendarDays} />
         </div>
       </div>
@@ -57,10 +57,10 @@ export default function Dashboard() {
               <div className="d-flex flex-column gap-3">
                 {liveMatches.map((m) => (
                   <div key={m.id} className="p-3 border rounded-3 bg-light">
-                    <div className="d-flex align-items-center justify-content-between gap-2">
-                      <div className="fw-bold text-dark text-start" style={{ width: '40%' }}>{teamName(m.homeId)}</div>
-                      <div className="badge bg-warning text-dark fs-6 px-3 py-2 fw-bold shadow-sm">{m.scoreHome} - {m.scoreAway}</div>
-                      <div className="fw-bold text-dark text-end" style={{ width: '40%' }}>{teamName(m.awayId)}</div>
+                    <div className="sh-matchup">
+                      <div className="fw-bold text-dark">{teamName(m.homeId)}</div>
+                      <div className="sh-scoreboard fs-5 px-3 py-1 rounded-3 fw-bold text-nowrap">{m.scoreHome} - {m.scoreAway}</div>
+                      <div className="fw-bold text-dark">{teamName(m.awayId)}</div>
                     </div>
                     <div className="d-flex align-items-center justify-content-between mt-2">
                       <small className="text-muted">Minuto {m.minute}&apos;</small>
@@ -95,7 +95,7 @@ export default function Dashboard() {
         </div>
 
         <div className="col-12 col-lg-4">
-          <div className="card border-0 shadow-sm rounded-3 p-4 text-white h-100" style={{ backgroundColor: '#1E0A3C' }}>
+          <div className="card border-0 shadow-sm rounded-3 p-4 text-white h-100 sh-grad-brand">
             <h2 className="h5 fw-bold text-warning mb-1">Metas del proyecto</h2>
             <p className="small text-white-50 mb-3">Objetivos definidos en el informe de formulación.</p>
             <ul className="list-unstyled d-flex flex-column gap-3 small mb-0">

@@ -137,7 +137,7 @@ export default function EquipoDetalle() {
             {canEditTeam && (<button type="button" className="btn btn-outline-dark d-flex align-items-center gap-2" onClick={guard(canEditTeam, () => setTeamModal(true), 'editar equipos')}>
               <Pencil size={16} /> Editar equipo
             </button>)}
-            {canEditPlayers && (<button type="button" className="btn text-white fw-bold d-flex align-items-center gap-2" style={{ backgroundColor: '#1E0A3C' }} onClick={guard(canEditPlayers, () => setPlayerModal({ player: null }), 'agregar jugadores a este equipo')}>
+            {canEditPlayers && (<button type="button" className="btn fw-bold d-flex align-items-center gap-2 btn-brand" onClick={guard(canEditPlayers, () => setPlayerModal({ player: null }), 'agregar jugadores a este equipo')}>
               <Plus size={16} /> Agregar jugador
             </button>)}
           </div>

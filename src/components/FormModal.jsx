@@ -21,7 +21,7 @@ export default function FormModal({ title, icon, size, onHide, onSubmit, submitL
           <button type="button" className="btn btn-secondary" onClick={onHide}>
             Cancelar
           </button>
-          <button type="submit" className="btn text-white fw-bold" style={{ backgroundColor: '#1E0A3C' }} disabled={submitDisabled}>
+          <button type="submit" className="btn fw-bold btn-brand" disabled={submitDisabled}>
             {submitLabel}
           </button>
         </Modal.Footer>

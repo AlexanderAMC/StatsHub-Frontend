@@ -93,8 +93,7 @@ function SubmitButton({ busy, busyLabel, children }) {
   return (
     <button
       type="submit"
-      className="btn btn-lg btn-lift text-white fw-bold w-100 d-flex align-items-center justify-content-center gap-2 mt-2"
-      style={{ backgroundColor: BRAND }}
+      className="btn btn-lg btn-lift fw-bold w-100 d-flex align-items-center justify-content-center gap-2 mt-2 btn-brand"
       disabled={busy}
     >
       {busy ? (
@@ -381,7 +380,7 @@ export default function Login() {
       {/* Panel de marca */}
       <section
         className="position-relative overflow-hidden text-white d-flex flex-column justify-content-between gap-4 p-4 p-lg-5"
-        style={{ backgroundColor: BRAND, flex: '1 1 55%' }}
+        style={{ background: 'var(--sh-grad-sidebar)', flex: '1 1 55%' }}
       >
         <PitchLines />
 
