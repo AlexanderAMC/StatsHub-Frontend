@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, Radio, Target, Trophy, Users } from 'lucide-react';
+import { CalendarDays, Radio, Trophy, Users } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import KpiCard from '../components/KpiCard';
+import TournamentSummary from '../components/TournamentSummary';
 import { MATCH_STATUS } from '../data/constants';
 import { PERMISSIONS } from '../data/users';
 import { useAuth } from '../hooks/useAuth';
@@ -10,15 +11,6 @@ import { useNow } from '../hooks/useNow';
 import { sportOf } from '../data/sports';
 import { liveLabel } from '../utils/clock';
 import { byDateTime, formatDateShort } from '../utils/dates';
-
-// Metas del informe de formulación del proyecto (indicadores de éxito y requerimientos no funcionales).
-const GOALS = [
-  'Resultados publicados en tiempo real al finalizar el partido',
-  '0% de actas perdidas por extravío',
-  'Más del 80% de los equipos usando la plataforma en el primer torneo',
-  'Disponibilidad del 99% en días de partido',
-  'Carga de pantallas en menos de 2,5 segundos en 4G',
-];
 
 export default function Dashboard() {
   const { tournaments, teams, players, matches, teamName } = useData();
@@ -102,17 +94,7 @@ export default function Dashboard() {
         </div>
 
         <div className="col-12 col-lg-4">
-          <div className="card border-0 shadow-sm rounded-3 p-4 text-white h-100 sh-grad-brand">
-            <h2 className="h5 fw-bold text-warning mb-1">Metas del proyecto</h2>
-            <p className="small text-white-50 mb-3">Objetivos definidos en el informe de formulación.</p>
-            <ul className="list-unstyled d-flex flex-column gap-3 small mb-0">
-              {GOALS.map((goal) => (
-                <li key={goal} className="d-flex align-items-start gap-2">
-                  <Target size={16} className="text-warning flex-shrink-0 mt-1" /> {goal}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <TournamentSummary />
         </div>
       </div>
     </div>
