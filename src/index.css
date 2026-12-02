@@ -582,6 +582,11 @@ body {
 .sh-pos-3 { background: linear-gradient(135deg, #FDBA74, #B45309); color: #fff; }
 .sh-pts { color: var(--sh-violet-dark); }
 
+/* Título del encabezado: enlace a Inicio */
+.sh-header-brand { display: block; border-radius: 0.5rem; transition: opacity 0.15s ease; }
+.sh-header-brand:hover { opacity: 0.85; }
+.sh-header-brand:focus-visible { outline: 2px solid #A78BFA; outline-offset: 3px; }
+
 /* Resumen del torneo (Inicio) */
 .sh-summary { overflow: hidden; position: relative; }
 .sh-summary::after {

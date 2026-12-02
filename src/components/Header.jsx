@@ -13,12 +13,13 @@ export default function Header({ liveCount, onOpenMenu, onOpenProfile }) {
         <button type="button" onClick={onOpenMenu} className="btn btn-light d-lg-none p-2" aria-label="Abrir menú">
           <Menu size={20} />
         </button>
-        <div>
+        {/* El título de la marca lleva a Inicio, como en cualquier sitio. */}
+        <Link to="/" className="text-decoration-none sh-header-brand" aria-label="StatsHub Deportivo: ir al inicio">
           <h1 className="h5 mb-0 fw-bold text-uppercase" style={{ color: '#1E0A3C', letterSpacing: '0.5px' }}>
             StatsHub <span className="sh-gradient-text">Deportivo</span>
           </h1>
           <small className="text-muted d-none d-sm-block">Plataforma Web de Gestión y Analítica Deportiva</small>
-        </div>
+        </Link>
       </div>
 
       <div className="d-flex align-items-center gap-2 gap-md-3">
