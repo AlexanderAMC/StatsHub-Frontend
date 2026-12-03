@@ -12,6 +12,8 @@ export const deportivosService = {
   getTransferencias: () => fetchApi('/transferencias'),
   getPartidos: () => fetchApi('/partidos'),
   getEventos: () => fetchApi('/eventos'),
+  getPartido: (id) => fetchApi(`/partidos/${id}`),
+  getEventosPartido: (id) => fetchApi(`/eventos?partido_id=${id}`),
   getPredicciones: () => fetchApi('/estadisticas/predicciones'),
   getFairPlay: (torneoId) => fetchApi(`/estadisticas/fair-play${torneoId ? `?torneo_id=${torneoId}` : ''}`),
 

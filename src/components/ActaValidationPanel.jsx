@@ -8,7 +8,7 @@ import { formatDateShort } from '../utils/dates';
 // RF-31: el árbitro asignado escribe su informe y valida (firma) el acta cerrada.
 export default function ActaValidationPanel() {
   const { user } = useAuth();
-  const { matches, teamName, reload } = useData();
+  const { matches, teamName, refreshMatch } = useData();
   const [drafts, setDrafts] = useState({});
   const [message, setMessage] = useState('');
 
@@ -21,7 +21,7 @@ export default function ActaValidationPanel() {
     try {
       await api.enviarInforme(m.id, informe);
       setMessage('Acta validada. El organizador fue notificado.');
-      reload();
+      refreshMatch(m.id);
     } catch (e) {
       setMessage(e.message);
     }

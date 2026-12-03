@@ -6,7 +6,9 @@ import EventModal from '../components/EventModal';
 import ActaValidationPanel from '../components/ActaValidationPanel';
 import StartMatchModal from '../components/StartMatchModal';
 import { EVENT_TYPES, MATCH_STATUS } from '../data/constants';
+import { ROLES } from '../data/users';
 import { periodLabel, sportOf } from '../data/sports';
+import { useAuth } from '../hooks/useAuth';
 import { useData } from '../hooks/useData';
 import { useNow } from '../hooks/useNow';
 import { clockDisplay, eventMoment } from '../utils/clock';
@@ -68,7 +70,7 @@ function courtState(match, matchEvents, sport) {
   return { ...lineup, out, fouls, canEnter };
 }
 
-function TeamControls({ name, side, sport, teamFouls, onEvent }) {
+function TeamControls({ name, side, sport, teamFouls, onEvent, disabled }) {
   return (
     <div className="p-3 border rounded-3 bg-white text-center h-100">
       <h3 className="h6 fw-bold text-dark mb-1">Controles: {name}</h3>
@@ -84,7 +86,8 @@ function TeamControls({ name, side, sport, teamFouls, onEvent }) {
             key={`${b.type}-${b.value ?? ''}`}
             type="button"
             onClick={() => onEvent(b, side)}
-            className={`btn btn-sm fw-bold ${b.cls}`}
+            disabled={disabled}
+            className={`btn fw-bold sh-acta-btn ${b.cls}`}
             style={sport.countdown && b.type !== 'canasta' ? { gridColumn: b.type === 'sustitucion' ? 'span 3' : 'auto' } : undefined}
           >
             {b.label}
@@ -99,14 +102,19 @@ export default function Actas() {
   const {
     matches, events, players, teamName, playerName, addEvent, undoLastEvent, finishMatch, startMatch, toggleClock, nextPeriod,
   } = useData();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState(null); // { type, side, value }
   const [starting, setStarting] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const liveMatches = matches.filter((m) => m.status === MATCH_STATUS.LIVE);
-  const toStart = matches.filter((m) => m.status === MATCH_STATUS.SCHEDULED).sort(byDateTime).slice(0, 6);
+  // Árbitros y estadígrafos solo ven los partidos que tienen asignados (o sin oficiales asignados):
+  // es la misma regla que aplica el servidor, así no intentan abrir un acta que les será rechazada.
+  const isOfficial = [ROLES.REFEREE, ROLES.STATS].includes(user?.role);
+  const canOperate = (m) => !isOfficial || (!m.refereeId && !m.statsKeeperId) || [m.refereeId, m.statsKeeperId].includes(user?.id);
+  const liveMatches = matches.filter((m) => m.status === MATCH_STATUS.LIVE && canOperate(m));
+  const toStart = matches.filter((m) => m.status === MATCH_STATUS.SCHEDULED && canOperate(m)).sort(byDateTime).slice(0, 6);
   const requestedId = Number(searchParams.get('partido'));
   const match = liveMatches.find((m) => m.id === requestedId) ?? liveMatches[0];
   const now = useNow(Boolean(match?.clockStartedAt)); // redibuja el reloj cada segundo mientras corre
@@ -122,7 +130,9 @@ export default function Actas() {
     <div className="card border-0 shadow-sm rounded-3 p-3 p-md-4 bg-white">
       <h2 className="h5 fw-bold mb-3" style={{ color: '#1E0A3C' }}>Iniciar un partido programado</h2>
       {toStart.length === 0 ? (
-        <p className="text-muted small mb-0">No hay partidos programados. Prográmalos desde el calendario.</p>
+        <p className="text-muted small mb-0">
+          {isOfficial ? 'No tienes partidos programados asignados.' : 'No hay partidos programados. Prográmalos desde el calendario.'}
+        </p>
       ) : (
         <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
           {toStart.map((m) => (
@@ -199,7 +209,9 @@ export default function Actas() {
     }
     const summary = `${teamName(match.homeId)} ${match.scoreHome} - ${match.scoreAway} ${teamName(match.awayId)}`;
     if (!window.confirm(`¿Cerrar el acta?\n${summary}\nEsta acción es irreversible: el resultado pasará a la tabla de posiciones, se notificará a la liga y el árbitro recibirá el acta para validarla.`)) return;
+    setBusy(true);
     const result = await finishMatch(match.id);
+    setBusy(false);
     if (!result.ok) return window.alert(result.error);
     navigate('/actas', { replace: true });
   };
@@ -267,10 +279,10 @@ export default function Actas() {
 
             <div className="row g-3">
               <div className="col-12 col-sm-6">
-                <TeamControls name={teamName(match.homeId)} side="home" sport={sport} teamFouls={teamFouls('home')} onEvent={handleEvent} />
+                <TeamControls name={teamName(match.homeId)} side="home" sport={sport} teamFouls={teamFouls('home')} onEvent={handleEvent} disabled={busy} />
               </div>
               <div className="col-12 col-sm-6">
-                <TeamControls name={teamName(match.awayId)} side="away" sport={sport} teamFouls={teamFouls('away')} onEvent={handleEvent} />
+                <TeamControls name={teamName(match.awayId)} side="away" sport={sport} teamFouls={teamFouls('away')} onEvent={handleEvent} disabled={busy} />
               </div>
             </div>
 
@@ -278,7 +290,7 @@ export default function Actas() {
               <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => act(() => undoLastEvent(match.id))} disabled={busy || matchEvents.length === 0}>
                 <Undo2 size={16} /> Deshacer último evento
               </button>
-              <button type="button" className="btn fw-bold btn-brand" onClick={handleFinish}>
+              <button type="button" className="btn fw-bold btn-brand" onClick={handleFinish} disabled={busy}>
                 Finalizar partido
               </button>
             </div>

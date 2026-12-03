@@ -4,6 +4,7 @@ import { deportivosService as api } from '../services/deportivos.service';
 import { API_URL } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { PERMISSIONS, ROLES } from '../data/users';
+import { MATCH_STATUS } from '../data/constants';
 import { buildFixture } from '../utils/schedule';
 import {
   eventToApi, mapCategory, mapEvent, mapMatch, mapNotification, mapPlayer, mapPrediction, mapTeam,
@@ -65,6 +66,21 @@ export default function DataProvider({ children }) {
     setEvents(eventos.map(mapEvent));
   }, []);
 
+  // Refresca un solo partido y sus eventos: en vivo, cada canasta o falta cambia un partido, no todos
+  // (la lista completa de eventos pesa cientos de KB y se pedía en cada navegador por cada evento).
+  const refreshMatch = useCallback(async (id) => {
+    try {
+      const [partido, eventos] = await Promise.all([api.getPartido(id), api.getEventosPartido(id)]);
+      const updated = mapMatch(partido);
+      setMatches((prev) => (prev.some((m) => m.id === id) ? prev.map((m) => (m.id === id ? updated : m)) : [updated, ...prev]));
+      setEvents((prev) => [...prev.filter((e) => e.matchId !== id), ...eventos.map(mapEvent)]);
+      return updated;
+    } catch {
+      await loadMatches().catch(() => {}); // p. ej. el partido se eliminó
+      return null;
+    }
+  }, [loadMatches]);
+
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   useEffect(() => {
@@ -122,17 +138,30 @@ export default function DataProvider({ children }) {
   // ---------- Tiempo real (SSE, RF-29 / RF-42) ----------
   const refresh = useRef({});
   useEffect(() => {
-    refresh.current = { loadMatches, loadPredictions, loadNotifications, isMember };
+    refresh.current = { loadMatches, refreshMatch, loadPredictions, loadNotifications, isMember };
   });
   useEffect(() => {
     if (typeof EventSource === 'undefined') return undefined;
     const source = new EventSource(`${API_URL}/tiempo-real`);
     let timer = null;
-    source.addEventListener('partido', () => {
+    const pending = new Set();
+    source.addEventListener('partido', (event) => {
+      let id = null;
+      try { id = Number(JSON.parse(event.data).id) || null; } catch { /* aviso sin id: se recarga todo */ }
+      pending.add(id ?? 'todos');
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        refresh.current.loadMatches().catch(() => {});
-        refresh.current.loadPredictions();
+      timer = setTimeout(async () => {
+        const ids = [...pending];
+        pending.clear();
+        const { loadMatches: all, refreshMatch: one, loadPredictions: predictions } = refresh.current;
+        if (ids.includes('todos') || ids.length > 5) {
+          await all().catch(() => {});
+          predictions();
+          return;
+        }
+        const updated = await Promise.all(ids.map((matchId) => one(matchId)));
+        // Las predicciones solo cambian cuando un partido termina.
+        if (updated.some((m) => !m || m.status === MATCH_STATUS.FINISHED)) predictions();
       }, 300);
     });
     source.addEventListener('notificacion', () => {
@@ -194,18 +223,19 @@ export default function DataProvider({ children }) {
       return result.ok ? { ok: true, created: result.data.creados } : result;
     },
 
-    startMatch: (matchId, lineup) => run(() => api.iniciarPartido(matchId, lineup), loadMatches),
+    startMatch: (matchId, lineup) => run(() => api.iniciarPartido(matchId, lineup), () => refreshMatch(matchId)),
     setMinute: (matchId, value) => {
       const minute = Math.min(130, Math.max(0, Math.trunc(Number(value) || 0)));
       setMatches((prev) => prev.map((m) => (m.id === matchId ? { ...m, minute } : m))); // respuesta inmediata
       return run(() => api.setMinuto(matchId, minute));
     },
     // Reloj del acta: solo se pone en marcha o se detiene; lo lleva el servidor.
-    toggleClock: (matchId, running) => run(() => api.reloj(matchId, running ? 'pausar' : 'iniciar'), loadMatches),
-    nextPeriod: (matchId) => run(() => api.siguientePeriodo(matchId), loadMatches),
-    addEvent: (matchId, data) => run(() => api.addEvento(matchId, eventToApi(data)), loadMatches),
-    undoLastEvent: (matchId) => run(() => api.deshacerEvento(matchId), loadMatches),
-    finishMatch: (matchId) => run(() => api.finalizarPartido(matchId), () => Promise.all([loadMatches(), loadPredictions()])),
+    toggleClock: (matchId, running) => run(() => api.reloj(matchId, running ? 'pausar' : 'iniciar'), () => refreshMatch(matchId)),
+    nextPeriod: (matchId) => run(() => api.siguientePeriodo(matchId), () => refreshMatch(matchId)),
+    addEvent: (matchId, data) => run(() => api.addEvento(matchId, eventToApi(data)), () => refreshMatch(matchId)),
+    undoLastEvent: (matchId) => run(() => api.deshacerEvento(matchId), () => refreshMatch(matchId)),
+    finishMatch: (matchId) => run(() => api.finalizarPartido(matchId), () => Promise.all([refreshMatch(matchId), loadPredictions()])),
+    refreshMatch,
 
     markAllRead: () => {
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
