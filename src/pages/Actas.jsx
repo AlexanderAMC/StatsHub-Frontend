@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Pause, Play, PlayCircle, SkipForward, Undo2 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
@@ -80,7 +80,7 @@ function TeamControls({ name, side, sport, teamFouls, onEvent, disabled }) {
         </p>
       )}
       {/* Básquetbol: las tres canastas en una fila y el resto debajo. */}
-      <div className="d-grid gap-2" style={sport.countdown ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>
+      <div className="d-grid gap-2" style={sport.countdown ? { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } : undefined}>
         {BUTTONS[sport.code].map((b) => (
           <button
             key={`${b.type}-${b.value ?? ''}`}
@@ -108,6 +108,13 @@ export default function Actas() {
   const [draft, setDraft] = useState(null); // { type, side, value }
   const [starting, setStarting] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false); // muestra "Guardado" un momento tras cada registro
+
+  useEffect(() => {
+    if (!saved) return undefined;
+    const timer = setTimeout(() => setSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [saved]);
 
   // Árbitros y estadígrafos solo ven los partidos que tienen asignados (o sin oficiales asignados):
   // es la misma regla que aplica el servidor, así no intentan abrir un acta que les será rechazada.
@@ -181,10 +188,14 @@ export default function Actas() {
     if (!result.ok) window.alert(result.error);
     return result;
   };
+  // Bloquea los controles mientras el servidor responde, para que un toque doble no registre (o deshaga) dos veces.
   const act = async (fn) => {
     setBusy(true);
-    notifyError(await fn());
+    setSaved(false);
+    const result = notifyError(await fn());
     setBusy(false);
+    setSaved(result.ok);
+    return result;
   };
 
   const handleEvent = (button, side) => {
@@ -270,6 +281,9 @@ export default function Actas() {
                   </button>
                 )}
               </div>
+              <p className={`small fw-semibold mt-2 mb-0 sh-acta-status ${busy ? 'text-muted' : 'text-success'}`} role="status" aria-live="polite">
+                {busy ? <><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Guardando…</> : saved ? '✓ Guardado' : ''}
+              </p>
               {sport.countdown && clock.finishedPeriod && (
                 <p className="small text-danger fw-semibold mt-2 mb-0">
                   Terminó el {clock.period}. {isLastRegular ? (tied ? 'Empate: corresponde prórroga.' : 'Ya puedes cerrar el acta.') : 'Pasa al siguiente cuarto.'}
@@ -288,7 +302,7 @@ export default function Actas() {
 
             <div className="d-flex flex-wrap justify-content-between gap-2 mt-4 pt-3 border-top">
               <button type="button" className="btn btn-outline-secondary d-flex align-items-center gap-2" onClick={() => act(() => undoLastEvent(match.id))} disabled={busy || matchEvents.length === 0}>
-                <Undo2 size={16} /> Deshacer último evento
+                <Undo2 size={16} /> {busy ? 'Guardando…' : 'Deshacer último evento'}
               </button>
               <button type="button" className="btn fw-bold btn-brand" onClick={handleFinish} disabled={busy}>
                 Finalizar partido
@@ -337,10 +351,10 @@ export default function Actas() {
           minuteLabel={sport.countdown ? `${clock.period} (quedan ${clock.time})` : `minuto ${clock.minute}'`}
           players={players.filter((p) => court[draft.side].includes(p.id) || court.canEnter(p.id))}
           teamName={teamName}
+          saving={busy}
           onSave={async (data) => {
-            const result = await addEvent(match.id, data);
+            const result = await act(() => addEvent(match.id, data));
             if (result.ok) setDraft(null);
-            else window.alert(result.error);
           }}
           onHide={() => setDraft(null)}
         />

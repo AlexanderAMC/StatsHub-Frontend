@@ -25,6 +25,8 @@ async function run(action, after) {
   }
 }
 
+const NO_PREDICTIONS = Object.freeze({});
+
 export default function DataProvider({ children }) {
   const { user, can } = useAuth();
   const [tournaments, setTournaments] = useState([]);
@@ -44,6 +46,7 @@ export default function DataProvider({ children }) {
 
   const isMember = Boolean(user) && user.role !== ROLES.GUEST;
   const canSeeOfficials = isMember && (can(PERMISSIONS.SCHEDULE_MATCHES) || can(PERMISSIONS.RECORD_MATCHES));
+  const canPredict = can(PERMISSIONS.ANALYTICS); // el servidor responde 403 sin el plan Pro
 
   // ---------- Cargas ----------
   const loadTournaments = useCallback(async () => setTournaments((await api.getTorneos()).map(mapTournament)), []);
@@ -53,13 +56,14 @@ export default function DataProvider({ children }) {
   const loadCategories = useCallback(async () => setCategoryList((await api.getCategorias()).map(mapCategory)), []);
   const loadLeague = useCallback(async () => setLeague(await api.getLiga()), []);
   const loadPredictions = useCallback(async () => {
+    if (!canPredict) return; // sin permiso no se pide: el calendario usa el cálculo local
     try {
       const list = await api.getPredicciones();
       setPredictions(Object.fromEntries(list.map(mapPrediction).map((p) => [p.matchId, p])));
     } catch {
       setPredictions({}); // la predicción es opcional: el calendario usa el cálculo local
     }
-  }, []);
+  }, [canPredict]);
   const loadMatches = useCallback(async () => {
     const [partidos, eventos] = await Promise.all([api.getPartidos(), api.getEventos()]);
     setMatches(partidos.map(mapMatch));
@@ -90,7 +94,6 @@ export default function DataProvider({ children }) {
       setError('');
       try {
         await Promise.all([loadTournaments(), loadTeams(), loadMatches(), loadPlayers(), loadTransfers(), loadCategories(), loadLeague()]);
-        if (!cancelled) loadPredictions();
       } catch (err) {
         if (!cancelled) setError(err.message || 'No se pudieron cargar los datos.');
       } finally {
@@ -99,7 +102,15 @@ export default function DataProvider({ children }) {
     };
     cargar();
     return () => { cancelled = true; };
-  }, [reloadKey, loadTournaments, loadTeams, loadMatches, loadPlayers, loadTransfers, loadCategories, loadLeague, loadPredictions]);
+  }, [reloadKey, loadTournaments, loadTeams, loadMatches, loadPlayers, loadTransfers, loadCategories, loadLeague]);
+
+  // Predicciones aparte: al cargar, al recargar y cuando el usuario gana o pierde el plan Pro.
+  useEffect(() => {
+    let cancelled = false;
+    // Fuera del cuerpo del efecto (microtarea), como la carga principal: evita renders en cascada.
+    Promise.resolve().then(() => { if (!cancelled) loadPredictions(); });
+    return () => { cancelled = true; };
+  }, [reloadKey, loadPredictions]);
 
   const loadNotifications = useCallback(async () => {
     try {
@@ -249,7 +260,7 @@ export default function DataProvider({ children }) {
   const playerName = useCallback((id) => players.find((p) => p.id === id)?.name || 'Jugador', [players]);
 
   const value = useMemo(() => ({
-    tournaments, teams, matches, players, events, transfers, league, predictions,
+    tournaments, teams, matches, players, events, transfers, league, predictions: canPredict ? predictions : NO_PREDICTIONS,
     // Sin cuenta (invitado o sin sesión) no hay notificaciones, aunque queden datos de una sesión anterior.
     notifications: isMember ? notifications : [],
     cargando, error, reload,
@@ -262,7 +273,7 @@ export default function DataProvider({ children }) {
     playerName,
     ...actions,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [tournaments, teams, matches, players, events, transfers, notifications, isMember, league, predictions, cargando, error, categoryList, officials, teamName, playerName]);
+  }), [tournaments, teams, matches, players, events, transfers, notifications, isMember, league, predictions, canPredict, cargando, error, categoryList, officials, teamName, playerName]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

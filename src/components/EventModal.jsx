@@ -8,7 +8,7 @@ const CANASTA_TITLES = { 1: 'Tiro libre (+1)', 2: 'Doble (+2)', 3: 'Triple (+3)'
 
 // Registra un evento del acta eligiendo a los jugadores en cancha (o del banco, según el evento).
 export default function EventModal({
-  match, sport = SPORTS.FUTBOL, side, type, value = null, fouls = new Map(), minuteLabel, players, teamName, onSave, onHide,
+  match, sport = SPORTS.FUTBOL, side, type, value = null, fouls = new Map(), minuteLabel, players, teamName, onSave, onHide, saving = false,
 }) {
   const teamId = side === 'home' ? match.homeId : match.awayId;
   const lineupIds = match.lineup?.[side] ?? [];
@@ -29,6 +29,7 @@ export default function EventModal({
   const candidates = type === 'tecnica' ? [...onField, ...bench] : onField;
 
   const handleSubmit = (e) => {
+    if (saving) { e.preventDefault(); return; }
     e.preventDefault();
     const found = {};
     if (!playerId) found.playerId = isSub ? 'Elige quién sale.' : 'Elige al jugador.';
@@ -52,7 +53,7 @@ export default function EventModal({
   const warnLimit = sport.countdown && (type === 'falta' || type === 'tecnica') && selected && foulsOf(selected) + 1 >= sport.foulLimit;
 
   return (
-    <FormModal title={`${title}: ${teamName(teamId)}`} onHide={onHide} onSubmit={handleSubmit} submitLabel="Registrar">
+    <FormModal title={`${title}: ${teamName(teamId)}`} onHide={onHide} onSubmit={handleSubmit} submitLabel={saving ? 'Guardando…' : 'Registrar'} submitDisabled={saving}>
       <Field id="evento-jugador" label={playerLabel} error={errors.playerId}>
         <Form.Select value={playerId} onChange={(e) => setPlayerId(e.target.value)} isInvalid={Boolean(errors.playerId)} autoFocus>
           <option value="">Selecciona un jugador</option>

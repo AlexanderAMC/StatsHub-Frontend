@@ -623,7 +623,9 @@ body {
 .sh-clock.text-danger { color: #FB7185 !important; }
 
 /* Botones del acta: objetivo táctil de 44 px en celular (se usan en la cancha); compactos en escritorio. */
-.sh-acta-btn { min-height: 44px; font-size: 0.9rem; line-height: 1.15; }
+/* Los botones se reparten el ancho sin desbordar la tarjeta: el texto largo pasa a dos líneas. */
+.sh-acta-btn { min-height: 44px; font-size: 0.9rem; line-height: 1.15; min-width: 0; padding-left: 0.25rem; padding-right: 0.25rem; overflow-wrap: anywhere; }
+.sh-acta-status { min-height: 1.5rem; }
 @media (min-width: 992px) {
   .sh-acta-btn { min-height: 36px; font-size: 0.85rem; }
 }
