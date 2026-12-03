@@ -6,19 +6,21 @@ Frontend oficial de la plataforma StatsHub Deportivo.
 
 # Tecnologías
 
-- React
-- Vite
-- React Router DOM
-- Axios
-- PWA
+- React 19 + Vite
+- React Router
+- Bootstrap 5 + React Bootstrap
+- PWA (service worker)
+- Vitest + Testing Library
+
+Detalle en el [README](README.md).
 
 ---
 
 # Requisitos
 
-- Node.js 22+
-- npm 10+
+- Node.js 22
 - Git
+- StatsHub-Backend corriendo (la aplicación obtiene todos sus datos de la API)
 
 ---
 
@@ -46,17 +48,19 @@ npm install
 
 # Configuración
 
-Crear archivo:
+Copiar la plantilla:
 
-```env
-.env
+```bash
+cp .env.example .env
 ```
 
-Ejemplo:
+Contenido para desarrollo:
 
 ```env
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=http://localhost:3000/api
 ```
+
+Guía completa en [INSTALACION.md](INSTALACION.md).
 
 ⚠ Nunca subir el archivo `.env` al repositorio.
 
@@ -100,10 +104,10 @@ Modo observación:
 npm run test:watch
 ```
 
-Cobertura:
+Lint:
 
 ```bash
-npm run test:coverage
+npm run lint
 ```
 
 ---

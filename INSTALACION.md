@@ -1,303 +1,71 @@
-# StatsHub Frontend - Guía de Instalación
+# StatsHub Frontend - Guía de instalación
 
-## Descripción
-
-Este documento describe el proceso de instalación y configuración del entorno de desarrollo para StatsHub Frontend.
-
----
-
-# Requisitos Previos
-
-Antes de comenzar, verificar que las siguientes herramientas estén instaladas.
-
-## Node.js
-
-Versión oficial del proyecto:
-
-```text
-22.19.0
-```
-
-Verificar instalación:
-
-```bash
-node -v
-```
-
-Resultado esperado:
-
-```text
-v22.19.0
-```
-
----
-
-## npm
-
-Verificar instalación:
-
-```bash
-npm -v
-```
-
-Resultado esperado:
-
-```text
-10.9.3
-```
-
----
-
-## Git
-
-Verificar instalación:
-
-```bash
-git --version
-```
-
-Resultado esperado:
-
-```text
-git version 2.x
-```
-
----
-
-## Visual Studio Code
-
-Utilizar la versión más reciente disponible.
-
----
-
-# Clonar el Repositorio
-
-```bash
-git clone https://github.com/TU_ORGANIZACION/StatsHub-Frontend.git
-```
-
-Ingresar al proyecto:
-
-```bash
-cd StatsHub-Frontend
-```
-
----
-
-# Instalación de Dependencias
-
-Instalar todas las dependencias del proyecto:
-
-```bash
-npm install
-```
-
----
-
-# Dependencias Oficiales
-
-Las versiones utilizadas en el proyecto deben mantenerse sincronizadas para evitar problemas de compatibilidad.
-
-## React
-
-```bash
-npm install react@19.1.1 react-dom@19.1.1
-```
-
-## React Router
-
-```bash
-npm install react-router-dom@7.8.2
-```
-
-## Axios
-
-```bash
-npm install axios@1.11.0
-```
-
-## Material UI
-
-```bash
-npm install @mui/material@7.3.2
-npm install @emotion/react@11.14.0
-npm install @emotion/styled@11.14.1
-```
-
-## SweetAlert2
-
-```bash
-npm install sweetalert2@11.23.0
-```
-
-## Chart.js
-
-```bash
-npm install chart.js@4.5.0
-npm install react-chartjs-2@5.3.0
-```
-
----
-
-# Ejecución del Proyecto
-
-Levantar servidor de desarrollo:
-
-```bash
-npm run dev
-```
-
----
-
-# Compilación para Producción
-
-```bash
-npm run build
-```
-
----
-
-# Vista Previa de Producción
-
-```bash
-npm run preview
-```
-
----
-
-# Pruebas
-
-Ejecutar pruebas:
-
-```bash
-npm run test
-```
-
----
-
-# Actualización del Proyecto
-
-Después de obtener cambios del repositorio:
-
-```bash
-git pull origin develop
-```
-
-Instalar dependencias nuevas:
-
-```bash
-npm install
-```
-
----
-
-# Estructura de Ramas
-
-No realizar commits directamente sobre:
-
-```text
-main
-```
-
-ni sobre:
-
-```text
-develop
-```
-
-Cada integrante trabajará exclusivamente en su rama asignada:
-
-```text
-feature-AlexanderMendez
-feature-DanielPincheira
-feature-NombreIntegrante
-```
-
----
-
-# Reglas de Dependencias
-
-No ejecutar:
-
-```bash
-npm update
-```
-
-No ejecutar:
-
-```bash
-npm install paquete@latest
-```
-
-Sin aprobación del líder del proyecto.
-
----
-
-# Archivos Importantes
-
-Nunca eliminar:
-
-```text
-package.json
-```
-
-```text
-package-lock.json
-```
-
-```text
-.nvmrc
-```
-
----
-
-# Instalación Inicial para Nuevos Integrantes
-
-Ejecutar los siguientes comandos:
-
-```bash
-git clone URL_DEL_REPOSITORIO
-```
-
-```bash
-cd StatsHub-Frontend
-```
-
-```bash
-npm install
-```
-
-```bash
-npm run dev
-```
-
----
-
-# Soporte
-
-Si existe algún error relacionado con dependencias:
-
-1. Eliminar node_modules.
-2. Eliminar package-lock.json.
-3. Ejecutar nuevamente:
-
-```bash
-npm install
-```
-
----
-
-# Versiones Oficiales
+## Requisitos
 
 | Herramienta | Versión |
-|------------|----------|
-| Node.js | 22.19.0 |
-| npm | 10.9.3 |
-| React | 19.1.1 |
-| React DOM | 19.1.1 |
-| React Router DOM | 7.8.2 |
-| Axios | 1.11.0 |
-| Material UI | 7.3.2 |
-| SweetAlert2 | 11.23.0 |
-| Chart.js | 4.5.0 |
-| react-chartjs-2 | 5.3.0 |
+|---|---|
+| Node.js | 22 (el CI usa Node 22; el backend fija 22.19.0 en su `.nvmrc`) |
+| Git | Cualquier versión reciente |
+| Backend | StatsHub-Backend corriendo (ver su `INSTALACION.md`) |
+
+## 1. Clonar e instalar
+
+```bash
+git clone https://github.com/AlexanderAMC/StatsHub-Frontend.git
+cd StatsHub-Frontend
+npm install
+```
+
+Las dependencias y sus versiones exactas están en `package.json` y `package-lock.json`; no hace falta
+instalar ningún paquete por separado.
+
+## 2. Configurar la API
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Valor |
+|---|---|
+| `VITE_API_URL` | URL de la API con `/api`. En desarrollo: `http://localhost:3000/api` |
+
+Vite lee esta variable al iniciar o al construir: después de cambiarla, reinicia `npm run dev` o vuelve
+a ejecutar `npm run build`. El build también la usa para la política de seguridad de contenido
+(`connect-src`), así que debe ser la URL real del backend.
+
+## 3. Ejecutar
+
+```bash
+npm run dev          # http://localhost:5173
+```
+
+Sin cuenta se entra como invitado. Para probar los demás perfiles, crea el administrador o las cuentas
+de demostración desde el backend (`npm run create-admin` / `npm run create-demo-accounts`).
+
+## 4. Build de producción
+
+```bash
+npm run build        # genera dist/
+npm run preview      # sirve dist/ en http://localhost:4173
+```
+
+El service worker (PWA) solo se registra en el build de producción. Cuando cambian los archivos en
+caché, se incrementa la versión de la caché en `public/sw.js`.
+
+## 5. Calidad
+
+```bash
+npm run lint
+npm test             # o npm run test:watch
+```
+
+El CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, lint, pruebas y build en cada push a `main` o `develop` y en cada pull request.
+
+## Solución de problemas
+
+| Síntoma | Causa probable |
+|---|---|
+| "No se pudieron cargar los datos" | El backend no está corriendo o `VITE_API_URL` es incorrecta |
+| Errores de CORS en la consola | El backend no tiene este origen en `FRONTEND_URL` |
+| Se ve una versión antigua tras desplegar | El service worker guarda la versión anterior: recarga o borra los datos del sitio |
+| Las dependencias quedaron inconsistentes | Borrar `node_modules` y ejecutar `npm ci` |
