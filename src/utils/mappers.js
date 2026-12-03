@@ -123,16 +123,18 @@ export const mapPlayer = (j) => ({
   number: j.numero ?? null,
   position: titleCase(j.posicion),
   teamId: j.equipo_id ?? null,
-  birthDate: j.fecha_nacimiento ?? '',
-  rut: j.rut ?? '',
+  // Sin sesión de gestor la API no envía RUT ni fecha de nacimiento (datos personales): quedan undefined.
+  birthDate: 'fecha_nacimiento' in j ? (j.fecha_nacimiento ?? '') : undefined,
+  rut: 'rut' in j ? (j.rut ?? '') : undefined,
 });
 
 export const playerToApi = (d) => ({
   nombre: d.name,
   numero: d.number,
   posicion: d.position,
-  fecha_nacimiento: d.birthDate || null,
-  rut: d.rut || null,
+  // Un dato que el formulario no tenía no se envía: el backend conserva el valor guardado.
+  ...(d.birthDate !== undefined && { fecha_nacimiento: d.birthDate || null }),
+  ...(d.rut !== undefined && { rut: d.rut || null }),
   ...(d.teamId !== undefined && { equipo_id: d.teamId }),
 });
 

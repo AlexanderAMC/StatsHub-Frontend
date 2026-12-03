@@ -30,7 +30,13 @@ export default function PlayerModal({ player, teamPlayers, sport = SPORTS[DEFAUL
     if (values.birthDate && values.birthDate > today) found.birthDate = 'La fecha no puede ser futura.';
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    onSave({ name, number, position: values.position, birthDate: values.birthDate, rut: values.rut.trim() });
+    // Si al abrir no se conocían RUT o fecha (datos ocultos) y no se escribieron, no se envían y no se borran.
+    const hidden = (field) => isEditing && player[field] === undefined && !values[field];
+    onSave({
+      name, number, position: values.position,
+      birthDate: hidden('birthDate') ? undefined : values.birthDate,
+      rut: hidden('rut') ? undefined : values.rut.trim(),
+    });
   };
 
   return (

@@ -103,6 +103,17 @@ export default function DataProvider({ children }) {
     return () => { cancelled = true; };
   }, [userId, isMember]);
 
+  // Al iniciar o cerrar sesión se vuelven a pedir los jugadores: quien gestiona jugadores recibe además
+  // su RUT y fecha de nacimiento, que el listado público oculta.
+  const firstPlayersLoad = useRef(true);
+  useEffect(() => {
+    if (firstPlayersLoad.current) {
+      firstPlayersLoad.current = false;
+      return;
+    }
+    loadPlayers().catch(() => {});
+  }, [userId, loadPlayers]);
+
   useEffect(() => {
     if (!canSeeOfficials) return;
     api.getOficiales().then(setOfficials).catch(() => {});
