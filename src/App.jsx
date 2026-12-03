@@ -1,27 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { RequirePermission, RequireSession } from './components/RouteGuards';
 import AuthProvider from './context/AuthProvider';
 import DataProvider from './context/DataProvider';
 import { PERMISSIONS } from './data/users';
-import Actas from './pages/Actas';
-import Auditoria from './pages/Auditoria';
-import Cobros from './pages/Cobros';
-import MisPagos from './pages/MisPagos';
-import Oficiales from './pages/Oficiales';
-import Planes from './pages/Planes';
-import Comprobante from './pages/Comprobante';
-import Pagos from './pages/Pagos';
-import Restablecer from './pages/Restablecer';
-import Calendario from './pages/Calendario';
 import Dashboard from './pages/Dashboard';
-import EquipoDetalle from './pages/EquipoDetalle';
-import Equipos from './pages/Equipos';
-import Estadisticas from './pages/Estadisticas';
-import JugadorDetalle from './pages/JugadorDetalle';
 import Login from './pages/Login';
-import Torneos from './pages/Torneos';
-import Usuarios from './pages/Usuarios';
+
+// Login y portada se cargan de inmediato (son lo primero que se ve). El resto de las pantallas se
+// descarga al abrirlas, para que la primera carga sea más liviana (Layout muestra un indicador mientras tanto).
+const Actas = lazy(() => import('./pages/Actas'));
+const Auditoria = lazy(() => import('./pages/Auditoria'));
+const Cobros = lazy(() => import('./pages/Cobros'));
+const MisPagos = lazy(() => import('./pages/MisPagos'));
+const Oficiales = lazy(() => import('./pages/Oficiales'));
+const Planes = lazy(() => import('./pages/Planes'));
+const Comprobante = lazy(() => import('./pages/Comprobante'));
+const Pagos = lazy(() => import('./pages/Pagos'));
+const Restablecer = lazy(() => import('./pages/Restablecer'));
+const Calendario = lazy(() => import('./pages/Calendario'));
+const EquipoDetalle = lazy(() => import('./pages/EquipoDetalle'));
+const Equipos = lazy(() => import('./pages/Equipos'));
+const Estadisticas = lazy(() => import('./pages/Estadisticas'));
+const JugadorDetalle = lazy(() => import('./pages/JugadorDetalle'));
+const Torneos = lazy(() => import('./pages/Torneos'));
+const Usuarios = lazy(() => import('./pages/Usuarios'));
 
 export default function App() {
   return (
@@ -30,7 +34,7 @@ export default function App() {
         <DataProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
-            <Route path="/restablecer" element={<Restablecer />} />
+            <Route path="/restablecer" element={<Suspense fallback={null}><Restablecer /></Suspense>} />
 
             <Route
               element={

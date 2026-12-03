@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
 import ProfileModal from './ProfileModal';
@@ -33,7 +33,16 @@ export default function Layout() {
               <span className="spinner-border spinner-border-sm" aria-hidden="true" /> Cargando datos de la liga…
             </div>
           )}
-          <Outlet />
+          {/* Las pantallas se descargan al abrirlas (App.jsx): mientras tanto, el menú y el encabezado siguen visibles. */}
+          <Suspense
+            fallback={(
+              <div className="d-flex align-items-center gap-2 text-muted small p-3" role="status">
+                <span className="spinner-border spinner-border-sm" aria-hidden="true" /> Cargando…
+              </div>
+            )}
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
